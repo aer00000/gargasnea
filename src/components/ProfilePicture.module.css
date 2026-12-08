@@ -1,0 +1,4 @@
+.pic {
+  clip-path: circle(50%);
+  object-fit: cover;
+}
