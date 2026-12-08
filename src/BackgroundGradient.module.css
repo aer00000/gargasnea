@@ -1,0 +1,5 @@
+.gradient {
+    width: relative;
+    height: relative;
+    background: linear-gradient(to bottom, #f5b82c, #bf6a02);
+}

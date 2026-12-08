@@ -21,7 +21,7 @@
 .beer {
   width: 100%;
   height: 120vh;
-  background: linear-gradient(to top, #f5b82c, #bf6a02);
+  /* background: linear-gradient(to top, #f5b82c, #bf6a02); */
 }
 
 .foam {

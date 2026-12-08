@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { supabase } from "./supabaseClient";
+
 import styles from "./components/leaderboard/leaderboard.module.css";
+import { supabase } from "./supabaseClient";
 
 // Datan som används i leaderboard
 export type LeaderboardUser = {

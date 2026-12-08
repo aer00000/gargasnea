@@ -10,7 +10,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-image: linear-gradient(to bottom, #f5b82c, #bf6a02);
+  /* background-image: linear-gradient(to bottom, #f5b82c, #bf6a02); */
 }
 
 .middle {

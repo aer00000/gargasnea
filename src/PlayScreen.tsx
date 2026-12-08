@@ -1,7 +1,9 @@
 import type { CSSProperties } from 'react';
 
 import foam from './assets/foam.svg';
+import BackgroundGradient from './BackgroundGradient.tsx';
 import styles from './PlayScreen.module.css';
+
 
 const BUBBLE_COUNT = 75;
 
@@ -26,21 +28,23 @@ function PlayScreen() {
       </div>
       <div className={styles.liquid}>
         <img src={foam} className={styles.foam} />
-        <div className={styles.beer} />
-        {BUBBLES.map((bubble) => (
-          <span
-            key={bubble.id}
-            className={styles.bubble}
-            style={
-              {
-                '--left': bubble.left,
-                '--size': bubble.size,
-                '--duration': bubble.duration,
-                '--delay': bubble.delay
-              } as CSSProperties
-            }
-          />
-        ))}
+        <BackgroundGradient>
+            <div className={styles.beer} />
+            {BUBBLES.map((bubble) => (
+            <span
+                key={bubble.id}
+                className={styles.bubble}
+                style={
+                {
+                    '--left': bubble.left,
+                    '--size': bubble.size,
+                    '--duration': bubble.duration,
+                    '--delay': bubble.delay
+                } as CSSProperties
+                }
+            />
+            ))}
+        </BackgroundGradient>
       </div>
     </div>
   );
