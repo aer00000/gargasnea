@@ -62,8 +62,8 @@
     position: float;
     z-index: 10;
     /* background-color: #232221; */
-    width: 25vw;
-    height: 35vw;
+    width: 50vh;
+    height: 30vh;
     /* box-shadow: 5px 5px 5px black;
     border-radius: 1vw; */
 
@@ -81,18 +81,18 @@
 .lobbyButton {
     position: relative;
     width: 75%;
-    height: 25%;
+    height: 75%;
     background-color: #232221;
     border: none;
     border-radius: 2vw;
     cursor: pointer;
-    font-size: 2vw;
+    font-size: 3.5vh;
     font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
     color: #AD7B2F;
 }
 
-.lobbyButton:hover {
-    animation: hoverColor 0.25s forwards;
+.lobbyButton:active {
+    animation: clickColor 0.2s forwards;
 }
 
 @keyframes moveUp {
@@ -141,12 +141,16 @@
     }
 }
 
-@keyframes hoverColor {
+@keyframes clickColor {
     0% {
         background-color: #232221;
     }
 
-    100% {
+    50% {
         background-color: #151414;
+    }
+
+    100% {
+        background-color: #232221;
     }
 }
