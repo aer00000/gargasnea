@@ -1,5 +1,6 @@
 import { useState } from 'react';
 
+import BackgroundGradient from './BackgroundGradient';
 import styles from './login.module.css';
 
 interface LoginProps {
@@ -28,31 +29,33 @@ function Login() {
   const [currentView, setCurrentView] = useState<pages>('login');
 
   return (
-    <div className={styles.page}>
-      {/* bubbligabubblor hälsningar ttssa */}
-      <div className={styles.bubbles}>
-        {bubbligabubblor.map((bubble) => (
-          <span
-            key={bubble.id}
-            className={styles.bubble}
-            style={{
-              left: bubble.left,
-              animationDuration: bubble.duration,
-              animationDelay: bubble.delay
-            }}
-          />
-        ))}
-      </div>
+    <BackgroundGradient>
+      <div className={styles.page}>
+        {/* bubbligabubblor hälsningar ttssa */}
+        <div className={styles.bubbles}>
+          {bubbligabubblor.map((bubble) => (
+            <span
+              key={bubble.id}
+              className={styles.bubble}
+              style={{
+                left: bubble.left,
+                animationDuration: bubble.duration,
+                animationDelay: bubble.delay
+              }}
+            />
+          ))}
+        </div>
 
-      <div className={styles.middle}>
-        <h1 className={styles.title}>🍻 GARGASNEA 🍻</h1>
+        <div className={styles.middle}>
+          <h1 className={styles.title}>🍻 GARGASNEA 🍻</h1>
 
-        {/* 3. Rendera rätt komponent baserat på state */}
-        {currentView === 'login' && <LoginPage onNavigate={setCurrentView} />}
-        {currentView === 'signup' && <SignupPage onNavigate={setCurrentView} />}
-        {currentView === 'password' && <PasswordPage onNavigate={setCurrentView} />}
+          {/* 3. Rendera rätt komponent baserat på state */}
+          {currentView === 'login' && <LoginPage onNavigate={setCurrentView} />}
+          {currentView === 'signup' && <SignupPage onNavigate={setCurrentView} />}
+          {currentView === 'password' && <PasswordPage onNavigate={setCurrentView} />}
+        </div>
       </div>
-    </div>
+    </BackgroundGradient>
   );
 }
 
