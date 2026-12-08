@@ -1,7 +1,7 @@
 import { FaRegComment } from 'react-icons/fa';
 import { FaShareFromSquare } from 'react-icons/fa6';
 import { IoBeerOutline } from 'react-icons/io5';
-import { IoBeer } from 'react-icons/io5';
+// import { IoBeer } from 'react-icons/io5';
 
 import styles from './Actionbar.module.css';
 

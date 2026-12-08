@@ -1,5 +1,5 @@
 import Actionbar from '../Actionbar';
-import DividerLine from '../DividerLine';
+// import DividerLine from '../DividerLine';
 import ProfilePicture from '../ProfilePicture';
 import Subtext from '../Subtext';
 import styles from './Post.module.css';
