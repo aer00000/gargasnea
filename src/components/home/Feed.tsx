@@ -27,10 +27,10 @@ function Feed() {
   return (
     <div className={styles.page}>
       {posts.map((post) => (
-        <>
-          <Post post={post} />
+        <div key={post.id} className={styles.postContainer}>
           <DividerLine />
-        </>
+          <Post post={post} />
+        </div>
       ))}
     </div>
   );
