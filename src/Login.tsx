@@ -1,12 +1,16 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import BackgroundGradient from './BackgroundGradient';
 import styles from './login.module.css';
+import {supabase} from './supabaseClient';
 
 interface LoginProps {
   inputLabel: string;
   placeholderText: string;
   type?: string;
+  value?: string;
+  onChange: (value: string) => void;
 }
 
 const bubbligabubblor = [
@@ -66,14 +70,41 @@ interface PageProps {
 
 // För existerande användare
 function LoginPage({ onNavigate }: PageProps) {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleLogin() {
+    setErrorMsg('');
+
+    if (!email || !password) {
+      setErrorMsg('Fyll i alla fält.');
+      return;
+    }
+
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setLoading(false);
+
+    if (error) {
+      setErrorMsg(error.message);
+      return;
+    }
+
+    navigate('/home');
+  }
+
   return (
     <>
-      <TextField inputLabel={'Email'} placeholderText={' gargasnea@gmail.com'} />
-      <TextField inputLabel={'Lösenord'} placeholderText={' ******'} type="password" />
+      <TextField inputLabel={'Email'} placeholderText={' gargasnea@gmail.com'} type="email" value={email} onChange={setEmail} />
+      <TextField inputLabel={'Lösenord'} placeholderText={' ******'} type="password" value={password} onChange={setPassword} />
 
-      <Buttons textLabel={'Logga in'} />
-      <Buttons textLabel={'Google login'} />
+      {errorMsg && <p className={styles.errorText}>{errorMsg}</p>}
 
+      <Buttons textLabel={loading ? 'Loggar in...' : 'Logga in'} onClick={handleLogin} disabled={loading} />
+      
       <p className={styles.signuptext}>
         Inget konto? skapa ett{' '}
         <span
@@ -99,18 +130,78 @@ function LoginPage({ onNavigate }: PageProps) {
 
 // För nya användare
 function SignupPage({ onNavigate }: PageProps) {
+  const navigate = useNavigate();
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [acceptedTos, setAcceptedTos] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleSignup() {
+    setErrorMsg('');
+
+    if (!username.trim() || !email.trim() || !password) {
+      setErrorMsg('Fyll i alla fält.');
+      return;
+    }
+
+    if (password.length < 6) {
+      setErrorMsg('Lösenordet måste vara minst 6 tecken långt.');
+      return;
+    }
+
+    if (!acceptedTos) {
+      setErrorMsg('Du måste acceptera TOS.');
+      return;
+    }
+
+    setLoading(true);
+
+    // Skapar ettkonto i supabase auth
+    const {data, error: authError} = await supabase.auth.signUp({email: email.trim(), password, options: {data: {username: username.trim(), display_name: username.trim()}}});
+
+    if (authError) {
+      setLoading(false);
+      setErrorMsg(authError.message);
+      return;
+    }
+
+    //sparar användaren i public.users tabellen
+    if (data.user) {
+      const { error: dbError } = await supabase.from('users').insert({
+        id: data.user.id,
+        username: username.trim(),
+      });
+
+      if (dbError) {
+        setLoading(false);
+        if (dbError.code === '23505') {
+          setErrorMsg('Användarnamnet är redan taget.');
+        } else {
+          setErrorMsg(dbError.message);
+        }
+        return;
+      }
+    }
+
+    setLoading(false);
+    navigate('/home');
+  }
   return (
     <>
-      <TextField inputLabel={'Användarnamn'} placeholderText={' joe mama'} />
-      <TextField inputLabel={'Email'} placeholderText={' gargasnea@gmail.com'} />
-      <TextField inputLabel={'Lösenord'} placeholderText={' ******'} type="password" />
+      <TextField inputLabel={'Användarnamn'} placeholderText={' Användarnamn '} value={username} onChange={setUsername} />
+      <TextField inputLabel={'Email'} placeholderText={' gargasnea@gmail.com'} value={email} onChange={setEmail} />
+      <TextField inputLabel={'Lösenord'} placeholderText={' ******'} type="password" value={password} onChange={setPassword} />
 
       <label className={styles.checkboxLabel}>
-        <input type="checkbox" className={styles.checkbox} />
+        <input type="checkbox" className={styles.checkbox} checked={acceptedTos} onChange={(e) => setAcceptedTos(e.target.checked)} />
         LÄS TOS(det finns ingen)
       </label>
 
-      <Buttons textLabel={'Skapa konto'} />
+      {errorMsg && <p className={styles.errorText}>{errorMsg}</p>}
+
+      <Buttons textLabel={loading ? 'Skapar konto...' : 'Skapa konto'} onClick={handleSignup} disabled={loading} />
 
       <p className={styles.signuptext}>
         Har du redan ett konto? Klicka{' '}
@@ -129,7 +220,7 @@ function PasswordPage({ onNavigate }: PageProps) {
   return (
     <>
       <p className={styles.signuptext}>Skulle inte ha glömt lösenordet dumhuvud!</p>
-      <h1 className={styles.finger}>🖕</h1>
+      
 
       <Buttons textLabel={'Gå tillbaka'} onClick={() => onNavigate('login')} />
     </>
@@ -137,19 +228,19 @@ function PasswordPage({ onNavigate }: PageProps) {
 }
 
 // User input för inloggning
-function TextField({ inputLabel, placeholderText, type = 'text' }: LoginProps) {
+function TextField({ inputLabel, placeholderText, type = 'text', value, onChange }: LoginProps) {
   return (
     <div className={styles.field}>
       <label className={styles.label}>{inputLabel}</label>
-      <input className={styles.input} type={type} placeholder={placeholderText} />
+      <input className={styles.input} type={type} placeholder={placeholderText} value={value} onChange={(e) => onChange(e.target.value)} />
     </div>
   );
 }
 
 // Övriga knappar
-function Buttons({ textLabel, onClick }: { textLabel: string; onClick?: () => void }) {
+function Buttons({ textLabel, onClick, disabled = false }: { textLabel: string; onClick?: () => void; disabled?: boolean;}) {
   return (
-    <button className={styles.button} onClick={onClick}>
+    <button className={styles.button} onClick={onClick} disabled={disabled}>
       {textLabel}
     </button>
   );
