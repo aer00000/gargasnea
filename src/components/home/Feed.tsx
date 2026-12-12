@@ -8,6 +8,8 @@ function Feed() {
       <Post />
       <DividerLine />
       <Post />
+      <DividerLine />
+      <Post />
     </div>
   );
 }

@@ -1,9 +1,11 @@
 import styles from './TopNav.module.css';
 
+import { FaBell } from 'react-icons/fa';
+
 function Notifications() {
   return (
-    <div className={styles.navBar}>
-      <img src="src\assets\notification.png" alt="" />
+    <div className={styles.item}>
+      <FaBell />
     </div>
   );
 }

@@ -27,7 +27,7 @@ const MOCK_PROFILE: Profile = {
   location: 'Norrköping, Sweden',
   bio: 'Kungen i baren🍻\nAlltid redo för en kall.',
   avatar_url:
-    'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT6dKPeLrH0eMARCaLxldJ95wYG4LNdhbDjM-hASfB9bZ_OZqM1XyOS55kT&s=10'
+    'https://cdn.discordapp.com/attachments/1025047558244007996/1574782748877393920/Screenshot_20261113_113137_Gallery.jpg?ex=6b06e639&is=6b0594b9&hm=c407a17ee609c2d72c15ee99ee5cf168af3c2c309d79035842f318e5fd9961c5&'
 };
 
 const MOCK_POSTS: Post[] = Array.from({ length: 12 }, (_, i) => {
