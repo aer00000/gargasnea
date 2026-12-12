@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import placeholderImg from '../../assets/placeholder.jpg';
+import { useUserData } from '../../hooks/useUserData';
 import { supabase } from '../../supabaseClient';
 import Actionbar from '../Actionbar';
 import ProfilePicture from '../ProfilePicture';
@@ -21,6 +22,7 @@ interface PostProps {
 function Post({ post }: PostProps) {
   const [likeCount, setLikeCount] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
+  const { userData, loading } = useUserData();
 
   useEffect(() => {
     async function fetchLikes() {
@@ -106,12 +108,12 @@ function Post({ post }: PostProps) {
     }
   }
 
-  return (
+  return loading ? null : (
     <div className={styles.container}>
       <div className={styles.postHeaderContainer}>
         <ProfilePicture size={50} imgSource={null} />
         <div className={styles.postNameContainer}>
-          <h5>John smitty +5</h5>
+          <h5>{userData?.username} +5</h5>
           <Subtext>{post.timestamp}</Subtext>
         </div>
       </div>

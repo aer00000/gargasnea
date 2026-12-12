@@ -32,6 +32,10 @@
   color: lightgray;
 }
 
+.button[aria-current='page'] {
+  color: orange;
+}
+
 .playButton {
   overflow: visible;
 }
