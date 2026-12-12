@@ -1,7 +1,7 @@
 //import { useState } from 'react';
 
 import Feed from './components/home/Feed.tsx';
-import styles from './home.module.css';
+import styles from './Home.module.css';
 
 function Home() {
   return (
