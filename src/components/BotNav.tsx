@@ -1,7 +1,7 @@
-import { MdOutlineHome } from 'react-icons/md';
-import { MdOutlineAutoGraph } from 'react-icons/md';
+import { MdOutlineAutoGraph, MdOutlineHome } from 'react-icons/md';
 import { Link } from 'react-router';
 
+import playButtonImg from '../assets/playButton.svg';
 import styles from './BotNav.module.css';
 
 function BotNav() {
@@ -14,7 +14,7 @@ function BotNav() {
         <img
           width={100}
           height={100}
-          src={'src\\assets\\playButton.svg'}
+          src={playButtonImg}
           alt="playButton"
         />
       </div>
