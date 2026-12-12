@@ -1,18 +1,32 @@
 import { FaRegComment } from 'react-icons/fa';
 import { FaShareFromSquare } from 'react-icons/fa6';
 import { IoBeerOutline } from 'react-icons/io5';
+import { IoBeer } from 'react-icons/io5';
 
-// import { IoBeer } from 'react-icons/io5';
 import styles from './Actionbar.module.css';
 
-function Actionbar() {
+export interface ActionbarData {
+  likes_count: number;
+}
+
+interface ActionbarProps {
+  likeCount: number;
+  isLiked: boolean;
+  onLike: () => Promise<void>;
+}
+
+function Actionbar({ likeCount, isLiked, onLike }: ActionbarProps) {
   return (
     <div className={styles.actionBar}>
       <div className={styles.left}>
-        <div className={styles.action}>
-          <IoBeerOutline />
-          <p>67,5 t</p>
-        </div>
+        <button
+          className={styles.action}
+          onClick={() => void onLike()}
+          aria-pressed={isLiked}
+        >
+          {isLiked ? <IoBeer /> : <IoBeerOutline />}
+          <p>{likeCount}</p>
+        </button>
         <div className={styles.action}>
           <FaRegComment />
           <p>225</p>
