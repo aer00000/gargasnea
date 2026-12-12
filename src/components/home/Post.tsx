@@ -1,3 +1,4 @@
+import placeholderImg from '../../assets/placeholder.jpg';
 import Actionbar from '../Actionbar';
 // import DividerLine from '../DividerLine';
 import ProfilePicture from '../ProfilePicture';
@@ -22,7 +23,7 @@ function Post() {
         </div>
       </div>
       <div className={styles.imageContainer}>
-        <img className={styles.postImage} src="src\assets\placeholder.jpg" alt="temp" />
+        <img className={styles.postImage} src={placeholderImg} alt="temp" />
       </div>
       <div className={styles.postBodyContainer}>
         <Actionbar />
