@@ -5,6 +5,7 @@ import Post from './Post.tsx';
 function Feed() {
   return (
     <div className={styles.page}>
+      <DividerLine />
       <Post />
       <DividerLine />
       <Post />

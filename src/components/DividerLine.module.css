@@ -9,6 +9,6 @@
 .line {
   height: 0.05rem;
   width: 95%;
-  background-color: gray;
+  background-color: rgb(73, 73, 73);
   border-radius: 1rem;
 }
