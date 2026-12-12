@@ -1,6 +1,6 @@
-import styles from './TopNav.module.css';
-
 import { FaBell } from 'react-icons/fa';
+
+import styles from './TopNav.module.css';
 
 function Notifications() {
   return (

@@ -1,6 +1,5 @@
-import styles from './TopNav.module.css';
-
 import ProfilePicture from './ProfilePicture';
+import styles from './TopNav.module.css';
 
 function ProfileButton() {
   return (

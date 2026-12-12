@@ -1,20 +1,21 @@
+import placeholderImg from '../assets/placeholder.jpg';
 import styles from './ProfilePicture.module.css';
 
 interface ProfilePictureProps {
   size: number;
-  imgSource: string | null;
+  imgSource?: string | null;
 }
 
 function ProfilePicture({ size, imgSource }: ProfilePictureProps) {
-  imgSource ??= 'src\\assets\\placeholder.jpg';
+  const src = imgSource ?? placeholderImg;
 
   return (
     <img
       className={styles.pic}
-      width={`${size.toString()}rem`}
-      height={`${size.toString()}rem`}
-      src={imgSource}
-      alt="temp"
+      width={size}
+      height={size}
+      src={src}
+      alt="Profile picture"
     />
   );
 }
