@@ -30,7 +30,7 @@ const MOCK_PROFILE: Profile = {
   username: 'Galihäfv',
   full_name: 'Galileihoo Af Ugglas',
   location: 'Norrköping, Sweden',
-  bio: 'Kungen i baren🍻\nAlltid redo för en kall.',
+  bio: 'Kungen i bar-N🍻\nAlltid redo för en kall.',
   avatar_url: null
 };
 
