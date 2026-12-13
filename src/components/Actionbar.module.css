@@ -8,7 +8,7 @@
 .left {
   display: flex;
   flex-direction: row;
-  gap: 1.5rem;
+  gap: 2rem;
 }
 
 .action {
@@ -16,6 +16,11 @@
   flex-direction: row;
   align-items: center;
   gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
+.action > *:first-child {
+  font-size: 1.5rem;
 }
 
 button {

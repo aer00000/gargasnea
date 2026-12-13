@@ -1,50 +1,269 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
+import { IoMdArrowRoundBack } from 'react-icons/io';
+import { MdClose } from 'react-icons/md';
 
 import foam from './assets/foam.svg';
-import BackgroundGradient from './BackgroundGradient.tsx';
+import BackgroundGradient from './components/BackgroundGradient.tsx';
+import Bubbles from './components/Bubbles.tsx';
+import GameRoom from './components/game/GameRoom.tsx';
+import LobbyRoom from './components/game/LobbyRoom.tsx';
+import { createLobby, joinLobby, type Lobby } from './components/game/lobbyService.ts';
 import styles from './PlayScreen.module.css';
+import { supabase } from './supabaseClient';
 
-const BUBBLE_COUNT = 75;
+interface PlayScreenProps {
+  onClose?: () => void;
+}
 
-const BUBBLES = Array.from({ length: BUBBLE_COUNT }, (_, index) => ({
-  id: `bubble-${String(index)}`,
-  left: `${(Math.random() * 100).toFixed(1)}%`,
-  size: `${(0.5 + Math.random() * 1).toFixed(2)}vw`,
-  duration: `${(2.2 + Math.random() * 1.8).toFixed(2)}s`,
-  delay: `${(Math.random() * 2.5).toFixed(2)}s`
-}));
+function PlayScreen({ onClose }: PlayScreenProps) {
+  const [animationFinished, setAnimationFinished] = useState(false);
+  const [gameMode, setGameMode] = useState<'host' | 'join' | null>(null);
+  const [showGame, setShowGame] = useState(false);
+  const [isReturning, setIsReturning] = useState(false);
+  const [menuReturning, setMenuReturning] = useState(false);
 
-function PlayScreen() {
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [activeLobby, setActiveLobby] = useState<Lobby | null>(null);
+  const [joinCode, setJoinCode] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    async function loadUser() {
+      const {
+        data: { user }
+      } = await supabase.auth.getUser();
+
+      if (isCurrent && user) {
+        setCurrentUserId(user.id);
+      }
+    }
+
+    void loadUser();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  async function hostGame() {
+    setMenuReturning(false);
+    setErrorMsg('');
+    setGameMode('host');
+    setLoading(true);
+
+    const { lobby, error } = await createLobby();
+    setLoading(false);
+
+    if (error || !lobby) {
+      setErrorMsg(error ?? 'Could not create room.');
+      return;
+    }
+
+    setActiveLobby(lobby);
+  }
+
+  function joinGame() {
+    setMenuReturning(false);
+    setErrorMsg('');
+    setJoinCode('');
+    setGameMode('join');
+  }
+
+  async function handleJoinSubmit() {
+    setErrorMsg('');
+    setLoading(true);
+
+    const { lobby, error } = await joinLobby(joinCode);
+    setLoading(false);
+
+    if (error || !lobby) {
+      setErrorMsg(error ?? 'Could not join room.');
+      return;
+    }
+
+    setActiveLobby(lobby);
+  }
+
+  function backToMenu() {
+    setErrorMsg('');
+    setIsReturning(true);
+  }
+
+  function handleLeaveLobby() {
+    setActiveLobby(null);
+    setShowGame(false);
+    setGameMode(null);
+    setMenuReturning(true);
+    setErrorMsg('');
+  }
+
+  function handleExitGame() {
+    setActiveLobby(null);
+    if (onClose) {
+      onClose();
+      return;
+    }
+    setShowGame(false);
+    setGameMode(null);
+    setMenuReturning(true);
+  }
+
+  let buttonAnimationClass = '';
+  if (gameMode !== null) {
+    buttonAnimationClass = styles.menuExit;
+  } else if (menuReturning) {
+    buttonAnimationClass = styles.menuReturn;
+  }
+
   return (
-    <div className={styles.mainScreen}>
-      <div className={styles.buttonContainer}>
-        <button className={`${styles.lobbyButton} ${styles.hostButton}`}>
-          Host Lobby
+    <div
+      className={`${styles.mainScreen} ${
+        animationFinished ? styles.animationFinished : ''
+      }`}
+    >
+      {!showGame && onClose && (
+        <button
+          type="button"
+          className={styles.closeButton}
+          aria-label="Close"
+          onClick={onClose}
+        >
+          <MdClose />
         </button>
-        <button className={`${styles.lobbyButton} ${styles.hostButton}`}>
+      )}
+
+      <div
+        className={`${styles.buttonContainer} ${buttonAnimationClass}`}
+        onAnimationEnd={(e) => {
+          if (e.target !== e.currentTarget) {
+            return;
+          }
+          if (gameMode !== null && !showGame) {
+            setShowGame(true);
+          }
+        }}
+      >
+        <button
+          type="button"
+          className={styles.lobbyButton}
+          disabled={loading}
+          onClick={() => {
+            void hostGame();
+          }}
+        >
+          Host Game
+        </button>
+        <button
+          type="button"
+          className={styles.lobbyButton}
+          disabled={loading}
+          onClick={joinGame}
+        >
           Join Lobby
         </button>
       </div>
-      <div className={styles.liquid}>
-        <img src={foam} className={styles.foam} />
+
+      <div
+        className={styles.liquid}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget) {
+            setAnimationFinished(true);
+          }
+        }}
+      >
+        <img src={foam} alt="" className={styles.foam} />
         <BackgroundGradient>
           <div className={styles.beer} />
-          {BUBBLES.map((bubble) => (
-            <span
-              key={bubble.id}
-              className={styles.bubble}
-              style={
-                {
-                  '--left': bubble.left,
-                  '--size': bubble.size,
-                  '--duration': bubble.duration,
-                  '--delay': bubble.delay
-                } as CSSProperties
-              }
-            />
-          ))}
+          <Bubbles />
         </BackgroundGradient>
       </div>
+
+      {showGame && activeLobby && currentUserId && (
+        <div className={styles.activeOverlay}>
+          {activeLobby.status === 'waiting' ? (
+            <LobbyRoom
+              lobby={activeLobby}
+              currentUserId={currentUserId}
+              onGameStart={setActiveLobby}
+              onLeave={handleLeaveLobby}
+            />
+          ) : (
+            <GameRoom
+              lobby={activeLobby}
+              currentUserId={currentUserId}
+              onExit={handleExitGame}
+            />
+          )}
+        </div>
+      )}
+
+      {showGame && !activeLobby && (
+        <div
+          className={`${styles.gameContainer} ${isReturning ? styles.gameExit : ''}`}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget && isReturning) {
+              setShowGame(false);
+              setGameMode(null);
+              setIsReturning(false);
+              setMenuReturning(true);
+            }
+          }}
+        >
+          <button
+            type="button"
+            className={styles.backButton}
+            onClick={backToMenu}
+            disabled={isReturning}
+            aria-label="Back to menu"
+          >
+            <IoMdArrowRoundBack />
+          </button>
+
+          {gameMode === 'host' && (
+            <div className={styles.centerContainer}>
+              <h1>Host Game</h1>
+              {loading && <p>Creating room...</p>}
+              {errorMsg && <p className={styles.errorText}>{errorMsg}</p>}
+            </div>
+          )}
+
+          {gameMode === 'join' && (
+            <div className={styles.centerContainer}>
+              <h1>Join Lobby</h1>
+              <input
+                type="text"
+                maxLength={4}
+                value={joinCode}
+                className={styles.lobbyCodeInput}
+                placeholder="CODE"
+                aria-label="4-letter room code"
+                onChange={(e) => {
+                  setJoinCode(e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase());
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    void handleJoinSubmit();
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className={styles.joinSubmitButton}
+                disabled={loading}
+                onClick={() => {
+                  void handleJoinSubmit();
+                }}
+              >
+                {loading ? 'Joining...' : 'Join'}
+              </button>
+              {errorMsg && <p className={styles.errorText}>{errorMsg}</p>}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

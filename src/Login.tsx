@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
-import BackgroundGradient from './BackgroundGradient';
+import BackgroundGradient from './components/BackgroundGradient';
+import Bubbles from './components/Bubbles';
 import styles from './login.module.css';
 import { supabase } from './supabaseClient';
 
@@ -13,18 +14,18 @@ interface LoginProps {
   onChange: (value: string) => void;
 }
 
-const bubbligabubblor = [
-  { id: 1, left: '7%', duration: '6s', delay: '0s' },
-  { id: 2, left: '20%', duration: '8s', delay: '2s' },
-  { id: 3, left: '27%', duration: '5.5s', delay: '1s' },
-  { id: 4, left: '38%', duration: '7.5s', delay: '3.5s' },
-  { id: 5, left: '50%', duration: '6.7s', delay: '0.5s' },
-  { id: 6, left: '58%', duration: '8.5s', delay: '2.5s' },
-  { id: 7, left: '67%', duration: '5.8s', delay: '4s' },
-  { id: 8, left: '76%', duration: '7.2s', delay: '1.5s' },
-  { id: 9, left: '83%', duration: '6.2s', delay: '3s' },
-  { id: 10, left: '92%', duration: '7.8s', delay: '0.67s' }
-];
+// const bubbligabubblor = [
+//   { id: 1, left: '7%', duration: '6s', delay: '0s' },
+//   { id: 2, left: '20%', duration: '8s', delay: '2s' },
+//   { id: 3, left: '27%', duration: '5.5s', delay: '1s' },
+//   { id: 4, left: '38%', duration: '7.5s', delay: '3.5s' },
+//   { id: 5, left: '50%', duration: '6.7s', delay: '0.5s' },
+//   { id: 6, left: '58%', duration: '8.5s', delay: '2.5s' },
+//   { id: 7, left: '67%', duration: '5.8s', delay: '4s' },
+//   { id: 8, left: '76%', duration: '7.2s', delay: '1.5s' },
+//   { id: 9, left: '83%', duration: '6.2s', delay: '3s' },
+//   { id: 10, left: '92%', duration: '7.8s', delay: '0.67s' }
+// ];
 
 type pages = 'login' | 'signup' | 'password';
 
@@ -36,7 +37,7 @@ function Login() {
     <BackgroundGradient>
       <div className={styles.page}>
         {/* bubbligabubblor hälsningar ttssa */}
-        <div className={styles.bubbles}>
+        {/* <div className={styles.bubbles}>
           {bubbligabubblor.map((bubble) => (
             <span
               key={bubble.id}
@@ -48,7 +49,10 @@ function Login() {
               }}
             />
           ))}
-        </div>
+        </div> */}
+
+        {/* Ännu bubbligare bubblor hälsningar neoma */}
+        <Bubbles />
 
         <div className={styles.middle}>
           <h1 className={styles.title}>🍻 GARGASNEA 🍻</h1>
@@ -96,23 +100,31 @@ function LoginPage({ onNavigate }: PageProps) {
       return;
     }
 
-    navigate('/home');
+    void navigate('/home');
   }
 
   return (
     <>
       <TextField
         inputLabel={'Email'}
+
         placeholderText={' gargasnea@gmail.com'}
+
         type="email"
+
         value={email}
+
         onChange={setEmail}
       />
       <TextField
         inputLabel={'Lösenord'}
+
         placeholderText={' ******'}
+
         type="password"
+
         value={password}
+
         onChange={setPassword}
       />
 
@@ -120,7 +132,9 @@ function LoginPage({ onNavigate }: PageProps) {
 
       <Buttons
         textLabel={loading ? 'Loggar in...' : 'Logga in'}
-        onClick={handleLogin}
+        onClick={() => {
+          void handleLogin();
+        }}
         disabled={loading}
       />
 
@@ -190,7 +204,7 @@ function SignupPage({ onNavigate }: PageProps) {
       return;
     }
 
-    //sparar användaren i public.users tabellen
+    // sparar användaren i public.users tabellen
     if (data.user) {
       const { error: dbError } = await supabase.from('users').insert({
         id: data.user.id,
@@ -209,8 +223,9 @@ function SignupPage({ onNavigate }: PageProps) {
     }
 
     setLoading(false);
-    navigate('/home');
+    void navigate('/home');
   }
+
   return (
     <>
       <TextField

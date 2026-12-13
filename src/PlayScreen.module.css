@@ -1,11 +1,44 @@
 .mainScreen {
-  position: relative;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
   width: 100%;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   display: flex;
   justify-content: center;
   align-items: center;
+  background: transparent;
+}
+
+.gameContainer {
+  position: absolute;
+  /* top: 50%; */
+  left: 50%;
+
+  width: 70%;
+  height: fit-content;
+  padding-top: 5vh;
+  padding-bottom: 5vh;
+  padding-left: 5vw;
+  padding-right: 5vw;
+  /* height: 100vh; */
+  /* overflow: hidden; */
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  border-radius: 2vw;
+  z-index: 20;
+  background-color: #232221;
+  color: #ad7b2f;
+
+  animation: gameSlideIn 1s ease-in-out forwards;
+}
+
+.mainScreen.animationFinished {
+  overflow-y: clip;
 }
 
 .liquid {
@@ -27,6 +60,7 @@
 .foam {
   display: block;
   width: 100%;
+  height: 100%;
   transform-origin: bottom center;
   animation: moveFoam 3.5s ease-out forwards;
   z-index: 2;
@@ -38,23 +72,6 @@
     display: block;
     transform-origin: top center;
     animation: moveFoam 3.5s ease-out forwards; */
-}
-
-.bubble {
-  position: absolute;
-  bottom: -2vw;
-  left: var(--left);
-  z-index: 1;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 30% 30%,
-    rgba(255, 255, 255, 0.8),
-    rgba(255, 255, 255, 0.25)
-  );
-  pointer-events: none;
-  animation: rise var(--duration) ease-in var(--delay) infinite;
 }
 
 .buttonContainer {
@@ -86,6 +103,7 @@
   border: none;
   border-radius: 2vw;
   cursor: pointer;
+  text-align: center;
   font-size: 3.5vh;
   font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
   color: #ad7b2f;
@@ -93,6 +111,108 @@
 
 .lobbyButton:active {
   animation: clickColor 0.2s forwards;
+}
+
+.centerContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.backButton {
+  position: absolute;
+  /* height: fit-content;
+  width: fit-content; */
+  left: 1vh;
+  top: 1vh;
+  font-size: 5vh;
+  font-weight: bolder;
+  box-shadow: 1px 2px 3px black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 2vh;
+  padding: 1vw;
+}
+
+.backButton:active {
+  animation: backClickColor 0.2s forwards;
+}
+
+.lobbyCodeInput {
+  width: 80%;
+  height: 5vh;
+  background: #2c2c2c;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #ad7b2f;
+
+  font-size: 2.5vh;
+  text-align: center;
+}
+
+.lobbyCodeInput::placeholder {
+  color: #ad7b2f;
+  opacity: 0.4;
+}
+
+.menuExit {
+  animation: menuExit 1s ease-in forwards;
+  pointer-events: none;
+}
+
+.gameExit {
+  animation: gameSlideOut 1s ease-in-out forwards;
+  pointer-events: none;
+}
+
+.menuReturn {
+  animation: menuReturn 1s ease-in-out forwards;
+  pointer-events: auto;
+}
+
+@keyframes menuExit {
+  from {
+    opacity: 1;
+    transform: translateX(0vw);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes menuReturn {
+  from {
+    opacity: 0;
+    transform: translateX(100vw);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0vw);
+  }
+}
+
+@keyframes gameSlideIn {
+  from {
+    transform: translateX(-150vw);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes gameSlideOut {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(-150vw);
+  }
 }
 
 @keyframes moveUp {
@@ -106,25 +226,10 @@
 
 @keyframes moveFoam {
   from {
-    transform: translateX(-10vw) scale(1);
+    transform: translateX(-10vw) translateY(5vh) scale(1);
   }
   to {
-    transform: translateX(10vw) scale(2.5);
-  }
-}
-
-@keyframes rise {
-  0% {
-    transform: translate(0, 0);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.85;
-  }
-
-  100% {
-    transform: translate(-1vw, -105vh);
-    opacity: 0;
+    transform: translateX(10vw) translateY(6vh) scale(2.5);
   }
 }
 
@@ -153,4 +258,74 @@
   100% {
     background-color: #232221;
   }
+}
+
+@keyframes backClickColor {
+  0% {
+    color: #ad7b2f;
+    background-color: #232221;
+  }
+
+  50% {
+    color: #8a6226;
+    background-color: #151414;
+  }
+
+  100% {
+    color: #61451c;
+    background-color: #232221;
+  }
+}
+.closeButton {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 30;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background-color: #232221;
+  color: #f5b82c;
+  font-size: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.activeOverlay {
+  position: absolute;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: gameSlideIn 0.8s ease-in-out forwards;
+}
+
+.joinSubmitButton {
+  margin-top: 1rem;
+  width: 80%;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background-color: #f5b82c;
+  color: #1c1c1c;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+.joinSubmitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.errorText {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fca5a5;
+  text-align: center;
 }

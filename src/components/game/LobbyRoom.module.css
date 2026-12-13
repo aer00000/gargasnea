@@ -1,0 +1,161 @@
+.card {
+  width: min(88vw, 360px);
+  padding: 1.5rem;
+  box-sizing: border-box;
+  border-radius: 1.25rem;
+  background-color: #232221;
+  color: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.label {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #a8a8a8;
+}
+
+.code {
+  margin: 0;
+  font-size: 3rem;
+  font-weight: 800;
+  letter-spacing: 0.35rem;
+  color: #f5b82c;
+}
+
+.playerSection {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #a8a8a8;
+}
+
+.playerList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 180px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.playerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.65rem;
+  background-color: #181716;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.playerInfo {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.hostBadge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background-color: rgba(245, 184, 44, 0.2);
+  color: #f5b82c;
+}
+
+.roundPicker {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.roundButtons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.roundBtn {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.6rem;
+  background-color: #181716;
+  color: #d4d4d4;
+  border: 1px solid #3a3a3a;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.roundBtnActive {
+  background-color: #f5b82c;
+  color: #1c1c1c;
+  border-color: #f5b82c;
+}
+
+.startBtn {
+  width: 100%;
+  padding: 0.9rem;
+  box-sizing: border-box;
+  border-radius: 0.85rem;
+  background-color: #f5b82c;
+  color: #1c1c1c;
+  font-size: 1.2rem;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+.startBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.waitingText {
+  margin: 0.25rem 0;
+  font-size: 0.95rem;
+  color: #d4d4d4;
+  font-style: italic;
+}
+
+.leaveBtn {
+  width: 100%;
+  padding: 0.7rem;
+  box-sizing: border-box;
+  border-radius: 0.85rem;
+  background-color: transparent;
+  border: 1px solid #444;
+  color: #d4d4d4;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+}
+
+.errorText {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fca5a5;
+  text-align: center;
+}

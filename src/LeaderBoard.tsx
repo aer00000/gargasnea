@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 
 import NavbarWrapper from './components/NavbarWrapper.tsx';
 import styles from './Leaderboard.module.css';
@@ -17,25 +18,28 @@ interface LeaderBoardProps {
   tableName?: string;
 }
 
+interface LeaderboardFetchState {
+  tableName: string | null;
+  users: LeaderboardUser[];
+  error: boolean;
+}
+
 export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardProps) {
-  // Sparar användare hämtade från Supabase när ingen egen users-lista skickas in.
-  const [fetchedUsers, setFetchedUsers] = useState<LeaderboardUser[]>([]);
-  // Visar laddningstext tills användarna har hämtats eller inkommit som prop.
-  const [isLoading, setIsLoading] = useState(!users);
-  // Håller reda på om anropet till Supabase misslyckades.
-  const [loadError, setLoadError] = useState(false);
+  // Sparar användare och status från Supabase när ingen egen users-lista skickas in.
+  const [fetchState, setFetchState] = useState<LeaderboardFetchState>({
+    tableName: null,
+    users: [],
+    error: false
+  });
 
   useEffect(() => {
     // Om en färdig users-lista skickas in behövs ingen hämtning från databasen.
     if (users) {
-      setIsLoading(false);
       return;
     }
 
     // Förhindrar att en äldre hämtning uppdaterar state efter att komponenten eller parametrarna har bytts.
     let isCurrent = true;
-    setIsLoading(true);
-    setLoadError(false);
 
     async function fetchLeaderboard() {
       // Hämtar top 10 användare
@@ -50,27 +54,69 @@ export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardP
       }
 
       if (error) {
-        //error handling
+        // error handling
         console.error('Leaderboard error:', error.message);
-        setLoadError(true);
+        setFetchState({ tableName, users: [], error: true });
       } else {
-        setFetchedUsers(data ?? []);
+        setFetchState({ tableName, users: data, error: false });
       }
-
-      setIsLoading(false);
     }
 
-    fetchLeaderboard();
+    void fetchLeaderboard();
 
     return () => {
       isCurrent = false;
     };
   }, [users, tableName]);
 
+  const isLoading = !users && fetchState.tableName !== tableName;
+  const loadError = !users && fetchState.tableName === tableName && fetchState.error;
+
   // Använder inkommande users före hämtade användare, sorterar på vinster och begränsar listan till topp 10.
-  const topUsers = [...(users ?? fetchedUsers)]
-    .sort((a, b) => Number(b.times_won ?? 0) - Number(a.times_won ?? 0))
+  const topUsers = [...(users ?? fetchState.users)]
+    .sort((a, b) => b.times_won - a.times_won)
     .slice(0, 10);
+
+  let tableRows: ReactNode;
+  if (isLoading) {
+    // Laddar text
+    tableRows = (
+      <tr>
+        <td colSpan={3} className={styles.empty}>
+          Loading...
+        </td>
+      </tr>
+    );
+  } else if (topUsers.length === 0) {
+    // Ifall den inte hittar användare
+    tableRows = (
+      <tr>
+        <td colSpan={3} className={styles.empty}>
+          No players to show yet.
+        </td>
+      </tr>
+    );
+  } else {
+    // Index för placering
+    tableRows = topUsers.map((user, index) => (
+      <tr key={user.id}>
+        <td>{index + 1}</td>
+        <td>
+          {user.username ? (
+            <Link
+              to={`/profile/${encodeURIComponent(user.username)}`}
+              className={styles.rowLink}
+            >
+              {user.username}
+            </Link>
+          ) : (
+            'Player'
+          )}
+        </td>
+        <td>{user.times_won}</td>
+      </tr>
+    ));
+  }
 
   return (
     <NavbarWrapper>
@@ -79,7 +125,7 @@ export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardP
           <h1>Leaderboard</h1>
         </header>
 
-        {/*Error grajer */}
+        {/* Error grajer */}
         {loadError && (
           <p role="alert" className={styles.error}>
             Could not load the leaderboard.
@@ -96,32 +142,7 @@ export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardP
                 <th scope="col">Wins</th>
               </tr>
             </thead>
-            <tbody>
-              {isLoading ? (
-                // Laddar text
-                <tr>
-                  <td colSpan={3} className={styles.empty}>
-                    Loading...
-                  </td>
-                </tr>
-              ) : topUsers.length === 0 ? (
-                // Ifall den inte hittar användare
-                <tr>
-                  <td colSpan={3} className={styles.empty}>
-                    No players to show yet.
-                  </td>
-                </tr>
-              ) : (
-                // Index för placering
-                topUsers.map((user, index) => (
-                  <tr key={user.id}>
-                    <td>{index + 1}</td>
-                    <td>{user.username || 'Player'}</td>
-                    <td>{Number(user.times_won ?? 0)}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
+            <tbody>{tableRows}</tbody>
           </table>
         </div>
       </main>

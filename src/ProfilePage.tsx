@@ -3,7 +3,7 @@ import { MdArrowBack, MdOutlineSettings } from 'react-icons/md';
 import { useNavigate, useParams } from 'react-router';
 
 import placeholderImg from './assets/placeholder.jpg';
-import BackgroundGradient from './BackgroundGradient';
+import BackgroundGradient from './components/BackgroundGradient';
 import NavbarWrapper from './components/NavbarWrapper';
 import Settings from './components/profile/Settings';
 import topNavStyles from './components/TopNav.module.css';
@@ -11,12 +11,42 @@ import { useUserData } from './hooks/useUserData';
 import styles from './ProfilePage.module.css';
 import { supabase } from './supabaseClient';
 
+interface Profile {
+  id: string;
+  username: string;
+  times_won: number;
+  followers: number;
+  following: number;
+  location: string | null;
+  bio: string | null;
+  avatar_url: string | null;
+}
+
+interface UserRow {
+  username: string | null;
+  times_won: number | null;
+}
+
+function parseUserRow(data: unknown): UserRow | null {
+  if (typeof data !== 'object' || data === null) {
+    return null;
+  }
+  const username =
+    'username' in data && typeof data.username === 'string' && data.username.length > 0
+      ? data.username
+      : null;
+  const timesWon =
+    'times_won' in data && typeof data.times_won === 'number' ? data.times_won : null;
+  return { username, times_won: timesWon };
+}
+
 interface Post {
   id: string;
   image_url: string;
   caption: string | null;
   likes_count: number;
   comments_count: number;
+  is_private: boolean;
 }
 
 const MOCK_POSTS: Post[] = Array.from({ length: 12 }, (_, i) => {
@@ -26,7 +56,8 @@ const MOCK_POSTS: Post[] = Array.from({ length: 12 }, (_, i) => {
     image_url: `https://picsum.photos/seed/pubgolf-${num}/600/600`,
     caption: `Fett med en öl på pubgolfen #${num}`,
     likes_count: Math.floor(Math.random() * 200) + 10,
-    comments_count: Math.floor(Math.random() * 30)
+    comments_count: Math.floor(Math.random() * 30),
+    is_private: false
   };
 });
 
@@ -77,7 +108,9 @@ export function ProfilePage() {
 
   // skicka ut oinloggade + hämta följare
   useEffect(() => {
-    if (loading) {return;}
+    if (loading) {
+      return;
+    }
 
     if (!authUser) {
       void navigate('/');
@@ -106,7 +139,9 @@ export function ProfilePage() {
           : Promise.resolve({ data: null })
       ]);
 
-      if (!isCurrent) {return;}
+      if (!isCurrent) {
+        return;
+      }
 
       setFollowersCount(followersRes.count ?? 0);
       setFollowingCount(followingRes.count ?? 0);
@@ -116,7 +151,7 @@ export function ProfilePage() {
     void loadFollowStats();
 
     return () => {
-      isCurrent = false;
+      cancelled = true;
     };
   }, [loading, authUser, userId, navigate]);
 
@@ -131,7 +166,9 @@ export function ProfilePage() {
 
   async function handleToggleFollow() {
     const targetId = userData?.id ?? userId;
-    if (!authUser || !targetId || isOwnProfile || followLoading) {return;}
+    if (!authUser || !targetId || isOwnProfile || followLoading) {
+      return;
+    }
 
     setFollowLoading(true);
 
@@ -162,7 +199,9 @@ export function ProfilePage() {
   }
 
   async function handleSaveProfile() {
-    if (!userData) {return;}
+    if (!userData) {
+      return;
+    }
     const trimmedUsername = editUsername.trim();
     const trimmedLocation = editLocation.trim() || null;
     const trimmedBio = editBio.trim() || null;
@@ -241,7 +280,9 @@ export function ProfilePage() {
     void navigate('/');
   }
 
-  const visiblePosts = activeTab === 'posts' ? MOCK_POSTS : MOCK_POSTS.slice(0, 3);
+  const visiblePosts = (
+    activeTab === 'posts' ? MOCK_POSTS : MOCK_POSTS.slice(0, 3)
+  ).filter((post) => !post.is_private);
 
   const backButton = (
     <button
@@ -268,7 +309,7 @@ export function ProfilePage() {
       <MdOutlineSettings />
     </button>
   ) : null;
-  // <-- END ADD -->
+
   return (
     <NavbarWrapper topLeft={backButton} topRight={settingsButton}>
       <BackgroundGradient>
@@ -288,8 +329,8 @@ export function ProfilePage() {
                 <h1 className={styles.username}>
                   {loading ? 'Laddar...' : displayUsername}
                 </h1>
-                {userData?.location && (
-                  <p className={styles.location}>{userData.location}</p>
+                {profile?.location && (
+                  <p className={styles.location}>{profile?.location}</p>
                 )}
               </div>
 
@@ -305,7 +346,9 @@ export function ProfilePage() {
                 <button
                   type="button"
                   className={isFollowing ? styles.btnSecondary : styles.btnPrimary}
-                  onClick={handleToggleFollow}
+                  onClick={() => {
+                    void handleToggleFollow();
+                  }}
                   disabled={followLoading}
                 >
                   {isFollowing ? 'Unfollow' : 'Follow'}
@@ -374,7 +417,7 @@ export function ProfilePage() {
             ))}
           </section>
 
-          {/*redigera profil */}
+          {/* redigera profil */}
           {isEditing && (
             <div
               className={styles.modalBackdrop}
@@ -428,7 +471,9 @@ export function ProfilePage() {
                   <button
                     type="button"
                     className={styles.btnPrimary}
-                    onClick={handleSaveProfile}
+                    onClick={() => {
+                      void handleSaveProfile();
+                    }}
                     disabled={saving}
                   >
                     {saving ? 'Sparar...' : 'Spara'}

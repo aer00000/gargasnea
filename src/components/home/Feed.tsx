@@ -11,7 +11,12 @@ function Feed() {
 
   useEffect(() => {
     async function fetchPosts() {
-      const { data, error } = await supabase.from('posts').select('*');
+      const { data, error } = await supabase.from('posts').select(`
+        *,
+        author:users!posts_user_id_fkey (
+          username
+        )
+      `);
 
       if (error) {
         console.error(error);

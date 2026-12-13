@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 
 import placeholderImg from '../../assets/placeholder.jpg';
-import { useUserData } from '../../hooks/useUserData';
 import { supabase } from '../../supabaseClient';
 import Actionbar from '../Actionbar';
+import CommentSection from '../CommentSection';
+import DividerLine from '../DividerLine';
 import ProfilePicture from '../ProfilePicture';
 import Subtext from '../Subtext';
 import styles from './Post.module.css';
@@ -13,6 +14,11 @@ export interface PostData {
   user_id: string;
   timestamp: number;
   description: string;
+  author: AuthorData;
+}
+
+interface AuthorData {
+  username: string;
 }
 
 interface PostProps {
@@ -22,7 +28,8 @@ interface PostProps {
 function Post({ post }: PostProps) {
   const [likeCount, setLikeCount] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
-  const { userData, loading } = useUserData();
+  const [commentCount, setCommentCount] = useState<number>(0);
+  const [showComments, setShowComments] = useState(false);
 
   useEffect(() => {
     async function fetchLikes() {
@@ -63,6 +70,24 @@ function Post({ post }: PostProps) {
     }
 
     void fetchLikes();
+  }, [post.id]);
+
+  useEffect(() => {
+    async function fetchCommentCount() {
+      const { count, error } = await supabase
+        .from('post_comments')
+        .select('*', { count: 'exact', head: true })
+        .eq('post_id', post.id);
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      setCommentCount(count ?? 0);
+    }
+
+    void fetchCommentCount();
   }, [post.id]);
 
   async function handleLike() {
@@ -108,21 +133,39 @@ function Post({ post }: PostProps) {
     }
   }
 
-  return loading ? null : (
+  return (
     <div className={styles.container}>
+      {showComments && (
+        <CommentSection
+          postId={post.id}
+          onOutsideClick={() => setShowComments((prev) => !prev)}
+        />
+      )}
       <div className={styles.postHeaderContainer}>
         <ProfilePicture size={50} imgSource={null} />
         <div className={styles.postNameContainer}>
-          <h5>{userData?.username} +5</h5>
-          <Subtext>{post.timestamp}</Subtext>
+          <h5>{post.author.username} +5</h5>
+          <Subtext>{new Date(post.timestamp).toLocaleString('sv-SE')}</Subtext>
         </div>
       </div>
       <div className={styles.imageContainer}>
         <img className={styles.postImage} src={placeholderImg} alt="temp" />
       </div>
       <div className={styles.postBodyContainer}>
-        <Actionbar likeCount={likeCount} isLiked={isLiked} onLike={handleLike} />
-        <p>{post.description}</p>
+        <Actionbar
+          likeCount={likeCount}
+          isLiked={isLiked}
+          onLike={handleLike}
+          commentCount={commentCount}
+          onCommentSection={() => setShowComments((prev) => !prev)}
+        />
+        <DividerLine />
+        <p>
+          <span>
+            <b>{post.author.username}</b>
+          </span>{' '}
+          {post.description}
+        </p>
         <Subtext>Lion bar -&gt; pigeon street -&gt; diddy bar</Subtext>
       </div>
     </div>
