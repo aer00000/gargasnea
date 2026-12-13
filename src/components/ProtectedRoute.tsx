@@ -1,6 +1,7 @@
+import type { Session } from '@supabase/supabase-js';
 import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router';
-import type { Session } from '@supabase/supabase-js';
+
 import { supabase } from '../supabaseClient';
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {

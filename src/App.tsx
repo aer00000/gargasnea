@@ -1,11 +1,11 @@
 import { BrowserRouter, Route, Routes } from 'react-router';
 
+import ProtectedRoute from './components/ProtectedRoute.tsx';
 import Home from './Home.tsx';
 import LeaderBoard from './LeaderBoard.tsx';
 import Login from './Login.tsx';
 import PlayScreen from './PlayScreen.tsx';
 import ProfilePage from './ProfilePage.tsx';
-import ProtectedRoute from './components/ProtectedRoute.tsx';
 
 function App() {
   return (

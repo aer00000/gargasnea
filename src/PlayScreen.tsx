@@ -1,52 +1,125 @@
-import type { CSSProperties } from 'react';
+import { useState } from 'react';
 
 import foam from './assets/foam.svg';
-import BackgroundGradient from './BackgroundGradient.tsx';
+import BackgroundGradient from './components/BackgroundGradient.tsx';
+import Bubbles from './components/Bubbles.tsx';
+import { IoMdArrowRoundBack } from "react-icons/io";
 import styles from './PlayScreen.module.css';
 
-const BUBBLE_COUNT = 75;
+interface PlayScreenProps {
+  onClose?: () => void;
+}
 
-const BUBBLES = Array.from({ length: BUBBLE_COUNT }, (_, index) => ({
-  id: `bubble-${String(index)}`,
-  left: `${(Math.random() * 100).toFixed(1)}%`,
-  size: `${(0.5 + Math.random() * 1).toFixed(2)}vw`,
-  duration: `${(2.2 + Math.random() * 1.8).toFixed(2)}s`,
-  delay: `${(Math.random() * 2.5).toFixed(2)}s`
-}));
+function PlayScreen(_props: PlayScreenProps) {
+  const [animationFinished, setAnimationFinished] = useState(false);
+  const [gameMode, setGameMode] = useState<'host' | 'join' | null>(null);
+  const [showGame, setShowGame] = useState(false);
+  const [isReturning, setIsReturning] = useState(false);
+  const [menuReturning, setMenuReturning] = useState(false);
+  
+  function hostGame() {
+    setMenuReturning(false);
+    setGameMode('host');
+  }
 
-function PlayScreen() {
+  function joinGame() {
+    setMenuReturning(false);
+    setGameMode('join');
+  }
+
+  function backToMenu() {
+    setIsReturning(true);
+  }
+
   return (
-    <div className={styles.mainScreen}>
-      <div className={styles.buttonContainer}>
-        <button className={`${styles.lobbyButton} ${styles.hostButton}`}>
-          Host Lobby
+    <div className={`${styles.mainScreen} ${
+      animationFinished ? styles.animationFinished : ''
+    }`}>
+      <div
+        className={`
+          ${styles.buttonContainer} 
+          ${ gameMode 
+            ? styles.menuExit 
+            : menuReturning
+              ? styles.menuReturn
+              : ''
+          }`}
+        onAnimationEnd={(e) => {
+          if (e.target !== e.currentTarget) return;
+
+          if (gameMode !== null && !showGame) {
+            setShowGame(true);
+          }
+        }}
+      >
+        <button 
+        className={`${styles.lobbyButton} ${styles.hostButton}`}  // Ta bort hostbutton om den inte behövs
+        onClick={hostGame}
+        >
+          Host Game
         </button>
-        <button className={`${styles.lobbyButton} ${styles.hostButton}`}>
+        <button 
+        className={`${styles.lobbyButton} ${styles.hostButton}`}  // Ta bort hostbutton om den inte behövs
+        onClick={joinGame}
+        >
           Join Lobby
         </button>
       </div>
-      <div className={styles.liquid}>
+      <div 
+      className={styles.liquid}
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget) {
+          setAnimationFinished(true);
+        }
+      }}
+      >
         <img src={foam} className={styles.foam} />
         <BackgroundGradient>
           <div className={styles.beer} />
-          {BUBBLES.map((bubble) => (
-            <span
-              key={bubble.id}
-              className={styles.bubble}
-              style={
-                {
-                  '--left': bubble.left,
-                  '--size': bubble.size,
-                  '--duration': bubble.duration,
-                  '--delay': bubble.delay
-                } as CSSProperties
-              }
-            />
-          ))}
+          <Bubbles />
         </BackgroundGradient>
       </div>
+
+      {showGame && (
+        <div className={`${styles.gameContainer} ${isReturning ? styles.gameExit : ''}`}
+        onAnimationEnd={(e) => {
+          if (
+            e.target === e.currentTarget && isReturning
+          ) {
+            setShowGame(false);
+            setGameMode(null);
+            setIsReturning(false);
+            setMenuReturning(true);
+          }
+        }}>
+          <button 
+            className={styles.backButton}
+            onClick={backToMenu}
+            disabled={isReturning}
+          >
+            <IoMdArrowRoundBack/></button>
+          {gameMode === 'host' && (
+            <div className={styles.centerContainer}>
+              <h1>Host Game</h1>
+              <p>Create your game here!</p>
+            </div>
+          )}
+
+          {gameMode === 'join' && (
+            <div className={styles.centerContainer}>
+              <h1>Join Lobby</h1>
+              <input className={styles.lobbyCodeInput} placeholder="Enter lobby code" />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
+  
+
+  
 }
+
+
 
 export default PlayScreen;

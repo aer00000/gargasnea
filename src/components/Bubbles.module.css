@@ -1,0 +1,40 @@
+.bubble {
+  position: absolute;
+  bottom: -2vw;
+  left: var(--left);
+  z-index: 1;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(255, 255, 255, 0.8),
+    rgba(255, 255, 255, 0.25)
+  );
+  pointer-events: none;
+  animation: rise var(--duration) ease-in var(--delay) infinite;
+}
+
+@keyframes rise {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+
+  15% {
+    opacity: 0.85;
+  }
+  
+  45% {
+    opacity: 0.75;
+  }
+
+  75% {
+    opacity: 0.55;
+  }
+
+  100% {
+    transform: translate(-1vw, -105vh);
+    opacity: 0;
+  }
+}
