@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
 
 import { supabase } from '../supabaseClient';
 
@@ -11,11 +12,14 @@ interface UserData {
   games_played: number;
 }
 
-export function useUserData() {
+export function useUserData(targetUserId?: string) {
+  const [authUser, setAuthUser] = useState<User | null>(null);
   const [userData, setUserData] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let isCurrent = true;
+
     async function fetchUserData() {
       setLoading(true);
 
@@ -23,35 +27,41 @@ export function useUserData() {
         data: { user }
       } = await supabase.auth.getUser();
 
+      if (!isCurrent) return;
+      setAuthUser(user);
+
       if (!user) {
         setUserData(null);
         setLoading(false);
         return;
       }
 
+      const idToFetch = targetUserId ?? user.id;
+
       const { data, error } = await supabase
         .from('users')
         .select('*')
-        .eq('id', user.id)
+        .eq('id', idToFetch)
         .single();
 
-      if (error) {
-        console.error(error);
-        return;
-      }
-
-      setUserData(data);
+      if (!isCurrent) return;
 
       if (error) {
         console.error(error);
+        setUserData(null);
+      } else {
+        setUserData(data);
       }
 
-      setUserData(data);
       setLoading(false);
     }
 
     void fetchUserData();
-  }, []);
 
-  return { userData, loading };
+    return () => {
+      isCurrent = false;
+    };
+  }, [targetUserId]);
+
+  return { userData, loading, setUserData, authUser };
 }
