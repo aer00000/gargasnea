@@ -10,9 +10,9 @@ function BotNav() {
       <NavLink className={styles.button} to="/home">
         <MdOutlineHome />
       </NavLink>
-      <div className={styles.playButton}>
-        <img width={100} height={100} src={playButtonImg} alt="playButton" />
-      </div>
+      <NavLink className={styles.playButton} to="/playscreen" aria-label="Play">
+        <img width={100} height={100} src={playButtonImg} alt="Play" />
+      </NavLink>
       <NavLink className={styles.button} to="/leaderboard">
         <MdOutlineAutoGraph />
       </NavLink>
