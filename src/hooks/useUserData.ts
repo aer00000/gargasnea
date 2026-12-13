@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
+import { useEffect, useState } from 'react';
 
 import { supabase } from '../supabaseClient';
 
@@ -27,7 +27,7 @@ export function useUserData(targetUserId?: string) {
         data: { user }
       } = await supabase.auth.getUser();
 
-      if (!isCurrent) return;
+      if (!isCurrent) {return;}
       setAuthUser(user);
 
       if (!user) {
@@ -44,7 +44,7 @@ export function useUserData(targetUserId?: string) {
         .eq('id', idToFetch)
         .single();
 
-      if (!isCurrent) return;
+      if (!isCurrent) {return;}
 
       if (error) {
         console.error(error);

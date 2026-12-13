@@ -45,7 +45,9 @@ export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardP
         .order('times_won', { ascending: false })
         .limit(10);
 
-      if (!isCurrent) {return;}
+      if (!isCurrent) {
+        return;
+      }
 
       if (error) {
         //error handling

@@ -79,7 +79,7 @@ export function ProfilePage() {
         return;
       }
 
-      if (!isCurrent) return;
+      if (!isCurrent) {return;}
       setCurrentUserId(user.id);
       setUserEmail(user.email ?? '');
 
@@ -109,7 +109,7 @@ export function ProfilePage() {
           : Promise.resolve({ data: null })
       ]);
 
-      if (!isCurrent) return;
+      if (!isCurrent) {return;}
       // Om användarnamn inte finns i databasen så kör på nästa bästa användarnamn.
       const resolvedUsername =
         userRes.data?.username ||
@@ -144,7 +144,7 @@ export function ProfilePage() {
   }, [navigate, userId]);
 
   async function handleToggleFollow() {
-    if (!currentUserId || !profile || isOwnProfile || followLoading) return;
+    if (!currentUserId || !profile || isOwnProfile || followLoading) {return;}
 
     setFollowLoading(true);
 
@@ -174,7 +174,7 @@ export function ProfilePage() {
   }
 
   async function handleSaveProfile() {
-    if (!profile) return;
+    if (!profile) {return;}
     const trimmed = editUsername.trim();
 
     if (!trimmed) {
