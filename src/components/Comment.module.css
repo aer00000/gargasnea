@@ -1,12 +1,12 @@
 .container {
-  width: auto;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  justify-content: space-between;
+  gap: 0.5rem;
   padding: 0.75rem;
   font-size: 0.8rem;
-  gap: 0.5rem;
 }
 
 .container div {
@@ -15,11 +15,14 @@
 
 .commentBody {
   width: 80%;
+  min-width: 0;
   flex-grow: 1;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  flex-wrap: wrap;
+
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .commentBody span {
