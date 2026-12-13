@@ -87,7 +87,8 @@ function parseRounds(data: unknown): RoundRow[] {
       round_index: roundIndex,
       phase,
       winner_id: winnerId,
-      photo_url: photoUrl
+      photo_url: photoUrl,
+      drink_type: drinkType
     } = row;
 
     if (
@@ -105,7 +106,7 @@ function parseRounds(data: unknown): RoundRow[] {
       winner_id: typeof winnerId === 'string' ? winnerId : null,
       photo_url: typeof photoUrl === 'string' ? photoUrl : null,
       bar_name: bar && typeof bar.name === 'string' ? bar.name : 'Unknown Bar',
-      drink_type: bar && typeof bar.drink_type === 'string' ? bar.drink_type : 'beer',
+      drink_type: typeof drinkType === 'string' ? drinkType : 'beer',
       challenge_title:
         challenge && typeof challenge.title === 'string' ? challenge.title : 'Challenge',
       challenge_description:
@@ -184,7 +185,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
         supabase
           .from('lobby_rounds')
           .select(
-            'id, round_index, phase, winner_id, photo_url, bars(name, drink_type), challenges(title, description)'
+            'id, round_index, phase, winner_id, photo_url, drink_type, bars(name), challenges(title, description)'
           )
           .eq('lobby_id', initialLobby.id)
           .order('round_index', { ascending: true })

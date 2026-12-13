@@ -107,16 +107,24 @@ function LoginPage({ onNavigate }: PageProps) {
     <>
       <TextField
         inputLabel={'Email'}
+
         placeholderText={' gargasnea@gmail.com'}
+
         type="email"
+
         value={email}
+
         onChange={setEmail}
       />
       <TextField
         inputLabel={'Lösenord'}
+
         placeholderText={' ******'}
+
         type="password"
+
         value={password}
+
         onChange={setPassword}
       />
 
@@ -254,9 +262,7 @@ function SignupPage({ onNavigate }: PageProps) {
 
       <Buttons
         textLabel={loading ? 'Skapar konto...' : 'Skapa konto'}
-        onClick={() => {
-          void handleSignup();
-        }}
+        onClick={handleSignup}
         disabled={loading}
       />
 

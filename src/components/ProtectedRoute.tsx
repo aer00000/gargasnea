@@ -9,8 +9,8 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
+    void supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
       setLoading(false);
     });
 
@@ -31,5 +31,5 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
     return <Navigate to="/" replace />;
   }
 
-  return <>{children}</>;
+  return children;
 }

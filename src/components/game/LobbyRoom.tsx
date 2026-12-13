@@ -5,6 +5,8 @@ import ProfilePicture from '../ProfilePicture';
 import styles from './LobbyRoom.module.css';
 import type { Lobby } from './lobbyService';
 
+const DRINK_TYPES = ['beer', 'cider', 'wine', 'shot', 'cocktail'];
+
 interface LobbyPlayer {
   user_id: string;
   username: string;
@@ -165,18 +167,21 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
 
     const shuffledBars = shuffle(barIds);
     const shuffledChallenges = shuffle(challengeIds);
+    const shuffledDrinks = shuffle(DRINK_TYPES);
     const totalRounds = Math.min(roundCount, shuffledBars.length);
 
     const roundsToInsert = [];
     for (let i = 0; i < totalRounds; i++) {
       const barId = shuffledBars[i];
       const challengeId = shuffledChallenges[i % shuffledChallenges.length];
+      const drinkType = shuffledDrinks.at(i % shuffledDrinks.length) ?? 'beer';
       if (barId && challengeId) {
         roundsToInsert.push({
           lobby_id: lobby.id,
           round_index: i,
           bar_id: barId,
-          challenge_id: challengeId
+          challenge_id: challengeId,
+          drink_type: drinkType
         });
       }
     }

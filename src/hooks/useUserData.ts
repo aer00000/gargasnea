@@ -10,6 +10,8 @@ interface UserData {
   avatar_url: string | null;
   times_won: number;
   games_played: number;
+  bio: string | null;
+  location: string | null;
 }
 
 export function useUserData(targetUserId?: string) {
@@ -44,7 +46,7 @@ export function useUserData(targetUserId?: string) {
         .from('users')
         .select('*')
         .eq('id', idToFetch)
-        .single();
+        .single<UserData>();
 
       if (!isCurrent) {
         return;

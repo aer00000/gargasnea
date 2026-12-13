@@ -8,6 +8,7 @@ import BackgroundGradient from './components/BackgroundGradient';
 import NavbarWrapper from './components/NavbarWrapper';
 import Settings from './components/profile/Settings';
 import topNavStyles from './components/TopNav.module.css';
+import { useUserData } from './hooks/useUserData';
 import styles from './ProfilePage.module.css';
 import { supabase } from './supabaseClient';
 
@@ -74,77 +75,84 @@ export function ProfilePage() {
   const navigate = useNavigate();
   const { userId } = useParams<{ userId?: string }>();
 
-  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
-  const [userEmail, setUserEmail] = useState('');
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Hämtar användardata från hooken
+  const { userData, loading, setUserData, authUser } = useUserData(userId);
 
-  // edit state
+  // edit & settings state
   const [isEditing, setIsEditing] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [editUsername, setEditUsername] = useState('');
   const [editLocation, setEditLocation] = useState('');
   const [editBio, setEditBio] = useState('');
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState('');
 
-  // Övrig UI states
+  // Following states
+  const [followersCount, setFollowersCount] = useState(0);
+  const [followingCount, setFollowingCount] = useState(0);
   const [isFollowing, setIsFollowing] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
+
+  // Andra grajor
   const [activeTab, setActiveTab] = useState<'posts' | 'saved'>('posts');
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
 
-  const isOwnProfile = !userId || userId === currentUserId;
+  const isOwnProfile = !userId || (authUser ? userId === authUser.id : false);
 
+  const displayUsername =
+    userData?.username ||
+    (isOwnProfile
+      ? authUser?.user_metadata?.username ||
+        authUser?.user_metadata?.display_name ||
+        authUser?.email?.split('@')[0]
+      : null) ||
+    'Spelare';
+
+  // lägger udername i edit rutan när det laddat klart
   useEffect(() => {
-    let cancelled = false;
-    const isCancelled = () => cancelled;
+    if (userData?.username) {
+      setEditUsername(userData.username);
+    }
+  }, [userData?.username]);
 
-    async function loadUserProfile() {
-      const {
-        data: { user }
-      } = await supabase.auth.getUser();
+  // skicka ut oinloggade + hämta följare
+  useEffect(() => {
+    if (loading) {
+      return;
+    }
 
-      if (!user) {
-        void navigate('/');
-        return;
-      }
+    if (!authUser) {
+      void navigate('/');
+      return;
+    }
+    let isCurrent = true;
+    const targetId = userId ?? authUser.id;
 
-      if (isCancelled()) {
-        return;
-      }
-      setCurrentUserId(user.id);
-      setUserEmail(user.email ?? '');
-
-      const targetId = userId ?? user.id;
-
-      const [userRes, followersRes, followingRes, isFollowingRes] = await Promise.all([
+      const [userRes, folowersRes, followingRes, isFollowingRes] = await Promise.all([
         supabase
           .from('users')
-          .select('id, username, times_won, avatar_url')
+          .select('id, username, times_won')
           .eq('id', targetId)
           .single(),
         supabase
           .from('follows')
           .select('*', { count: 'exact', head: true })
-          .eq('followed_id', targetId),
+          .eq('following_id', targetId),
         supabase
           .from('follows')
           .select('*', { count: 'exact', head: true })
           .eq('follower_id', targetId),
-        targetId !== user.id
+        targetId !== authUser!.id
           ? supabase
               .from('follows')
               .select('follower_id')
-              .eq('follower_id', user.id)
+              .eq('follower_id', authUser!.id)
               .eq('following_id', targetId)
               .maybeSingle()
           : Promise.resolve({ data: null })
       ]);
 
-      if (isCancelled()) {
+      if (!isCurrent) {
         return;
       }
 
@@ -169,27 +177,35 @@ export function ProfilePage() {
         id: targetId,
         username: resolvedUsername,
         times_won: dbUser?.times_won ?? 0,
-        followers: followersRes.count ?? 0,
+        followers: folowersRes.count ?? 0,
         following: followingRes.count ?? 0,
         location: null,
         bio: null,
-        avatar_url: dbUser?.avatar_url ?? null
+        avatar_url: null
       });
 
       setIsFollowing(Boolean(isFollowingRes.data));
-      setEditUsername(resolvedUsername);
-      setLoading(false);
     }
 
-    void loadUserProfile();
+    void loadFollowStats();
 
     return () => {
       cancelled = true;
     };
-  }, [navigate, userId]);
+  }, [loading, authUser, userId, navigate]);
+
+  function openEditScreen() {
+    setEditUsername(userData?.username ?? displayUsername);
+    setEditLocation(userData?.location ?? '');
+    setEditBio(userData?.bio ?? '');
+    setAvatarFile(null);
+    setEditError('');
+    setIsEditing(true);
+  }
 
   async function handleToggleFollow() {
-    if (!currentUserId || !profile || isOwnProfile || followLoading) {
+    const targetId = userData?.id ?? userId;
+    if (!authUser || !targetId || isOwnProfile || followLoading) {
       return;
     }
 
@@ -199,35 +215,35 @@ export function ProfilePage() {
       const { error } = await supabase
         .from('follows')
         .delete()
-        .eq('follower_id', currentUserId)
-        .eq('following_id', profile.id);
+        .eq('follower_id', authUser.id)
+        .eq('following_id', targetId);
 
       if (!error) {
         setIsFollowing(false);
-        setProfile({ ...profile, followers: Math.max(0, profile.followers - 1) });
+        setFollowersCount((prev) => Math.max(0, prev - 1));
       }
     } else {
       const { error } = await supabase.from('follows').insert({
-        follower_id: currentUserId,
-        following_id: profile.id
+        follower_id: authUser.id,
+        following_id: targetId
       });
 
       if (!error) {
         setIsFollowing(true);
-        setProfile({ ...profile, followers: profile.followers + 1 });
+        setFollowersCount((prev) => prev + 1);
       }
     }
+
     setFollowLoading(false);
   }
 
   async function handleSaveProfile() {
-    if (!profile || !currentUserId || !isOwnProfile || saving) {
+    if (!profile) {
       return;
     }
-
     const trimmed = editUsername.trim();
 
-    if (!trimmed) {
+    if (!trimmedUsername) {
       setEditError('Användarnamn kan inte vara tomt.');
       return;
     }
@@ -235,84 +251,26 @@ export function ProfilePage() {
     setSaving(true);
     setEditError('');
 
-    try {
-      let avatarUrl = profile.avatar_url;
+    const { error } = await supabase
+      .from('users')
+      .update({ username: trimmed })
+      .eq('id', profile.id);
 
-      // Upload the new avatar if one was selected
-      if (avatarFile) {
-        avatarUrl = await uploadAvatar(avatarFile, currentUserId);
-      }
-
-      // Save changes in the database
-      const { error } = await supabase
-        .from('users')
-        .update({
-          username: trimmed,
-          avatar_url: avatarUrl
-        })
-        .eq('id', currentUserId);
-
-      if (error) {
-        throw error;
-      }
-
-      // Update React state
-      setProfile({
-        ...profile,
-        username: trimmed,
-        avatar_url: avatarUrl,
-        location: editLocation.trim() || null,
-        bio: editBio.trim() || null
-      });
-
-      setAvatarFile(null);
-      setAvatarPreview(null);
-      setIsEditing(false);
-    } catch (error) {
-      console.error(error);
-
-      setEditError(
-        'Kunde inte spara profilen. Försök igen.'
-      );
-    } finally {
+    if (error) {
       setSaving(false);
+      setEditError(error.code === '23505' ? 'Användarnamnet är redan taget.' : '');
+      return;
     }
+
+    setProfile({
+      ...profile,
+      username: trimmed,
+      location: editLocation.trim() || null,
+      bio: editBio.trim() || null
+    });
+    setSaving(false);
+    setIsEditing(false);
   }
-
-  // async function handleSaveProfile() {
-  //   if (!profile) {
-  //     return;
-  //   }
-  //   const trimmed = editUsername.trim();
-
-  //   if (!trimmed) {
-  //     setEditError('Användarnamn kan inte vara tomt.');
-  //     return;
-  //   }
-
-  //   setSaving(true);
-  //   setEditError('');
-
-  //   const { error } = await supabase
-  //     .from('users')
-  //     .update({ username: trimmed })
-  //     .eq('id', profile.id);
-
-  //   if (error) {
-  //     setSaving(false);
-  //     setEditError(error.code === '23505' ? 'Användarnamnet är redan taget.' : '');
-  //     return;
-  //   }
-
-  //   setProfile({
-  //     ...profile,
-  //     username: trimmed,
-  //     location: editLocation.trim() || null,
-  //     bio: editBio.trim() || null
-  //   });
-  //   setSaving(false);
-  //   setIsEditing(false);
-  // }
 
   async function handleLogout() {
     await supabase.auth.signOut();
@@ -402,8 +360,8 @@ export function ProfilePage() {
             <div>
               <div className={styles.avatar}>
                 <img
-                  src={profile?.avatar_url ?? placeholderImg}
-                  alt={`${profile?.username ?? 'Användare'}s profilbild`}
+                  src={userData?.avatar_url ?? placeholderImg}
+                  alt={`${displayUsername}s profilbild`}
                 />
               </div>
             </div>
@@ -411,10 +369,10 @@ export function ProfilePage() {
             <div className={styles.actions}>
               <div className={styles.identity}>
                 <h1 className={styles.username}>
-                  {loading ? 'Laddar...' : profile?.username}
+                  {loading ? 'Laddar...' : displayUsername}
                 </h1>
                 {profile?.location && (
-                  <p className={styles.location}>{profile.location}</p>
+                  <p className={styles.location}>{profile?.location}</p>
                 )}
               </div>
 
@@ -426,8 +384,6 @@ export function ProfilePage() {
                     setEditUsername(profile?.username ?? '');
                     setEditLocation(profile?.location ?? '');
                     setEditBio(profile?.bio ?? '');
-                    setAvatarFile(null);
-                    setAvatarPreview(null);
                     setIsEditing(true);
                   }}
                 >
@@ -449,21 +405,21 @@ export function ProfilePage() {
 
             <ul className={styles.stats}>
               <li>
-                <strong>{profile?.times_won ?? 0}</strong>
+                <strong>{userData?.times_won ?? 0}</strong>
                 <span>Wins</span>
               </li>
               <li>
-                <strong>{profile?.followers ?? 0}</strong>
+                <strong>{followersCount}</strong>
                 <span>Followers</span>
               </li>
               <li>
-                <strong>{profile?.following ?? 0}</strong>
+                <strong>{followingCount}</strong>
                 <span>Following</span>
               </li>
             </ul>
 
             <div className={styles.bio}>
-              {profile?.bio && <p className={styles.bioText}>{profile.bio}</p>}
+              {userData?.bio && <p className={styles.bioText}>{userData.bio}</p>}
             </div>
           </header>
 
@@ -593,10 +549,8 @@ export function ProfilePage() {
           <Settings
             isOpen={isSettingsOpen}
             onClose={() => setIsSettingsOpen(false)}
-            email={userEmail}
-            onLogout={() => {
-              void handleLogout();
-            }}
+            email={authUser?.email ?? ''}
+            onLogout={handleLogout}
           />
 
           {selectedPost && (
@@ -614,9 +568,9 @@ export function ProfilePage() {
                 />
                 <div className={styles.modalSidebar}>
                   <div>
-                    <p className={styles.modalAuthor}>{profile?.username}</p>
-                    {profile?.location && (
-                      <p className={styles.modalLocation}>{profile.location}</p>
+                    <p className={styles.modalAuthor}>{displayUsername}</p>
+                    {userData?.location && (
+                      <p className={styles.modalLocation}>{userData.location}</p>
                     )}
                     <p className={styles.modalCaption}>{selectedPost.caption}</p>
                   </div>
