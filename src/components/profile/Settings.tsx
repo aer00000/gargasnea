@@ -1,11 +1,5 @@
 import { useState } from 'react';
-import {
-  MdClose,
-  MdLogout,
-  MdNotificationsNone,
-  MdOutlineInfo,
-  MdPublic
-} from 'react-icons/md';
+import { MdClose, MdLogout, MdNotificationsNone, MdOutlineInfo } from 'react-icons/md';
 import styles from './Settings.module.css';
 
 interface SettingsModalProps {
@@ -22,7 +16,6 @@ export default function SettingsModal({
   onLogout
 }: SettingsModalProps) {
   const [notifications, setNotifications] = useState(true);
-  const [publicLeaderboard, setPublicLeaderboard] = useState(true);
 
   if (!isOpen) return null;
 
