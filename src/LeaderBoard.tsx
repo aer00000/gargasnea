@@ -103,11 +103,8 @@ export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardP
         <td>{index + 1}</td>
         <td>
           {user.username ? (
-            <Link
-              to={`/profile/${encodeURIComponent(user.username)}`}
-              className={styles.rowLink}
-            >
-              {user.username}
+            <Link to={`/profile/${user.id}`} className={styles.rowLink}>
+              {user.username ? user.username : 'Spelare'}
             </Link>
           ) : (
             'Player'
