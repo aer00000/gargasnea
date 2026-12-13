@@ -349,7 +349,7 @@ export function ProfilePage() {
                   {loading ? 'Laddar...' : displayUsername}
                 </h1>
                 {userData?.location && (
-                  <p className={styles.location}>{userData.location}</p>
+                  <p className={styles.location}>{userData?.location}</p>
                 )}
               </div>
 
