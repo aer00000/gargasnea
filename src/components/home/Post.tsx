@@ -46,7 +46,6 @@ function Post({ post }: PostProps) {
     post.image_urls && post.image_urls.length > 0 ? post.image_urls : [placeholderImg];
   const hasMultipleImages = images.length > 1;
   const authorName = post.author?.username ?? 'Spelare';
-  const authorAvatar = post.author?.avatar_url ?? null;
   const profilePath = `/profile/${post.user_id}`;
 
   useEffect(() => {
@@ -189,9 +188,7 @@ function Post({ post }: PostProps) {
       )}
 
       <div className={styles.postHeaderContainer}>
-        <Link to={profilePath} className={styles.avatarLink}>
-          <ProfilePicture size={50} imgSource={authorAvatar} />
-        </Link>
+        <ProfilePicture size={50} user_id={post.user_id} linkToProfile />
 
         <div className={styles.postNameContainer}>
           <div className={styles.headerTopRow}>
