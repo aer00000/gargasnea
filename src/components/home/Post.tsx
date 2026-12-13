@@ -9,14 +9,6 @@ import ProfilePicture from '../ProfilePicture';
 import Subtext from '../Subtext';
 import styles from './Post.module.css';
 
-export interface PostData {
-  id: string;
-  user_id: string;
-  timestamp: number;
-  description: string;
-  author: AuthorData;
-}
-
 interface AuthorData {
   username: string;
   avatar_url: string | null;
