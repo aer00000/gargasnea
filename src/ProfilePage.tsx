@@ -45,6 +45,7 @@ interface Post {
   caption: string | null;
   likes_count: number;
   comments_count: number;
+  is_private: boolean;
 }
 
 const MOCK_POSTS: Post[] = Array.from({ length: 12 }, (_, i) => {
@@ -54,7 +55,8 @@ const MOCK_POSTS: Post[] = Array.from({ length: 12 }, (_, i) => {
     image_url: `https://picsum.photos/seed/pubgolf-${num}/600/600`,
     caption: `Fett med en öl på pubgolfen #${num}`,
     likes_count: Math.floor(Math.random() * 200) + 10,
-    comments_count: Math.floor(Math.random() * 30)
+    comments_count: Math.floor(Math.random() * 30),
+    is_private: false,
   };
 });
 
@@ -246,7 +248,8 @@ export function ProfilePage() {
     void navigate('/');
   }
 
-  const visiblePosts = activeTab === 'posts' ? MOCK_POSTS : MOCK_POSTS.slice(0, 3);
+  const visiblePosts = (activeTab === 'posts' ? MOCK_POSTS : MOCK_POSTS.slice(0, 3))
+  .filter((post) => !post.is_private);
 
   const backButton = (
     <button
