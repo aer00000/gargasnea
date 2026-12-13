@@ -5,6 +5,7 @@ import LeaderBoard from './LeaderBoard.tsx';
 import Login from './Login.tsx';
 import PlayScreen from './PlayScreen.tsx';
 import ProfilePage from './ProfilePage.tsx';
+import ProtectedRoute from './components/ProtectedRoute.tsx';
 
 function App() {
   return (
@@ -14,7 +15,25 @@ function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/playscreen" element={<PlayScreen />} />
         <Route path="/leaderboard" element={<LeaderBoard />} />
-        <Route path="profile" element={<ProfilePage />} />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              {' '}
+              {/* Kommer att skicka användaren tillbaka till login om de inte är inloggade */}
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile/:userId"
+          element={
+            <ProtectedRoute>
+              {' '}
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );

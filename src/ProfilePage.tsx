@@ -1,17 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MdArrowBack, MdOutlineSettings } from 'react-icons/md';
-import { useNavigate } from 'react-router';
+import { useNavigate, useParams } from 'react-router';
 
 import placeholderImg from './assets/placeholder.jpg';
 import BackgroundGradient from './BackgroundGradient';
 import NavbarWrapper from './components/NavbarWrapper';
+import Settings from './components/profile/Settings';
 import topNavStyles from './components/TopNav.module.css';
 import styles from './ProfilePage.module.css';
+import { supabase } from './supabaseClient';
 
 interface Profile {
   id: string;
   username: string;
-  full_name: string | null;
+  times_won: number;
+  followers: number;
+  following: number;
   location: string | null;
   bio: string | null;
   avatar_url: string | null;
@@ -24,15 +28,6 @@ interface Post {
   likes_count: number;
   comments_count: number;
 }
-
-const MOCK_PROFILE: Profile = {
-  id: 'user-1',
-  username: 'Galihäfv',
-  full_name: 'Galileihoo Af Ugglas',
-  location: 'Norrköping, Sweden',
-  bio: 'Kungen i bar-N🍻\nAlltid redo för en kall.',
-  avatar_url: null
-};
 
 const MOCK_POSTS: Post[] = Array.from({ length: 12 }, (_, i) => {
   const num = String(i + 1);
@@ -47,19 +42,177 @@ const MOCK_POSTS: Post[] = Array.from({ length: 12 }, (_, i) => {
 
 export function ProfilePage() {
   const navigate = useNavigate();
-  const [isOwnProfile] = useState(true);
+  const { userId } = useParams<{ userId?: string }>();
 
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [userEmail, setUserEmail] = useState('');
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // edit state
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [editUsername, setEditUsername] = useState('');
+  const [editLocation, setEditLocation] = useState('');
+  const [editBio, setEditBio] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [editError, setEditError] = useState('');
+
+  //Övrig UI states
   const [isFollowing, setIsFollowing] = useState(false);
-  const [followers, setFollowers] = useState(340);
+  const [followLoading, setFollowLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'posts' | 'saved'>('posts');
   const [selectedPost, setSelectedPost] = useState<Post | null>(null);
 
-  const handleToggleFollow = () => {
-    setIsFollowing((prev) => !prev);
-    setFollowers((prev) => (isFollowing ? prev - 1 : prev + 1));
-  };
+  const isOwnProfile = !userId || userId === currentUserId;
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    async function loadUserProfile() {
+      const {
+        data: { user }
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        void navigate('/');
+        return;
+      }
+
+      if (!isCurrent) return;
+      setCurrentUserId(user.id);
+      setUserEmail(user.email ?? '');
+
+      const targetId = userId ?? user.id;
+
+      const [userRes, folowersRes, followingRes, isFollowingRes] = await Promise.all([
+        supabase
+          .from('users')
+          .select('id, username, times_won')
+          .eq('id', targetId)
+          .single(),
+        supabase
+          .from('follows')
+          .select('*', { count: 'exact', head: true })
+          .eq('followed_id', targetId),
+        supabase
+          .from('follows')
+          .select('*', { count: 'exact', head: true })
+          .eq('follower_id', targetId),
+        targetId !== user.id
+          ? supabase
+              .from('follows')
+              .select('follower_id')
+              .eq('follower_id', user.id)
+              .eq('following_id', targetId)
+              .maybeSingle()
+          : Promise.resolve({ data: null })
+      ]);
+
+      if (!isCurrent) return;
+      // Om användarnamn inte finns i databasen så kör på nästa bästa användarnamn.
+      const resolvedUsername =
+        userRes.data?.username ||
+        (targetId === user.id
+          ? user.user_metadata?.username ||
+            user.user_metadata?.display_name ||
+            user.email?.split('@')[0]
+          : null) ||
+        'Spelare';
+
+      setProfile({
+        id: targetId,
+        username: resolvedUsername,
+        times_won: Number(userRes.data?.times_won || 0),
+        followers: folowersRes.count || 0,
+        following: followingRes.count || 0,
+        location: editLocation,
+        bio: editBio,
+        avatar_url: null
+      });
+
+      setIsFollowing(Boolean(isFollowingRes.data));
+      setEditUsername(resolvedUsername);
+      setLoading(false);
+    }
+
+    void loadUserProfile();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [navigate, userId]);
+
+  async function handleToggleFollow() {
+    if (!currentUserId || !profile || isOwnProfile || followLoading) return;
+
+    setFollowLoading(true);
+
+    if (isFollowing) {
+      const { error } = await supabase
+        .from('follows')
+        .delete()
+        .eq('follower_id', currentUserId)
+        .eq('following_id', profile.id);
+
+      if (!error) {
+        setIsFollowing(false);
+        setProfile({ ...profile, followers: Math.max(0, profile.followers - 1) });
+      }
+    } else {
+      const { error } = await supabase.from('follows').insert({
+        follower_id: currentUserId,
+        following_id: profile.id
+      });
+
+      if (!error) {
+        setIsFollowing(true);
+        setProfile({ ...profile, followers: profile.followers + 1 });
+      }
+    }
+    setFollowLoading(false);
+  }
+
+  async function handleSaveProfile() {
+    if (!profile) return;
+    const trimmed = editUsername.trim();
+
+    if (!trimmed) {
+      setEditError('Användarnamn kan inte vara tomt.');
+      return;
+    }
+
+    setSaving(true);
+    setEditError('');
+
+    const { error } = await supabase
+      .from('users')
+      .update({ username: trimmed })
+      .eq('id', profile.id);
+
+    if (error) {
+      setSaving(false);
+      setEditError(error.code === '23505' ? 'Användarnamnet är redan taget.' : '');
+      return;
+    }
+
+    setProfile({
+      ...profile,
+      username: trimmed,
+      location: editLocation.trim() || null,
+      bio: editBio.trim() || null
+    });
+    setSaving(false);
+    setIsEditing(false);
+  }
+
+  async function handleLogout() {
+    await supabase.auth.signOut();
+    void navigate('/');
+  }
 
   const visiblePosts = activeTab === 'posts' ? MOCK_POSTS : MOCK_POSTS.slice(0, 3);
+
   const backButton = (
     <button
       type="button"
@@ -73,15 +226,18 @@ export function ProfilePage() {
     </button>
   );
 
-  const settingsButton = (
+  const settingsButton = isOwnProfile ? (
     <button
       type="button"
       className={topNavStyles.iconButton}
       aria-label="Settings"
+      onClick={() => {
+        setIsSettingsOpen(true);
+      }}
     >
       <MdOutlineSettings />
     </button>
-  );
+  ) : null;
   // <-- END ADD -->
   return (
     <NavbarWrapper topLeft={backButton} topRight={settingsButton}>
@@ -91,22 +247,28 @@ export function ProfilePage() {
             <div>
               <div className={styles.avatar}>
                 <img
-                  src={MOCK_PROFILE.avatar_url ?? placeholderImg}
-                  alt={`${MOCK_PROFILE.username}s profilbild`}
+                  src={profile?.avatar_url ?? placeholderImg}
+                  alt={`${profile?.username || 'Användare'}s profilbild`}
                 />
               </div>
             </div>
 
             <div className={styles.actions}>
               <div className={styles.identity}>
-                <h1 className={styles.username}>{MOCK_PROFILE.username}</h1>
-                {MOCK_PROFILE.location && (
-                  <p className={styles.location}>{MOCK_PROFILE.location}</p>
+                <h1 className={styles.username}>
+                  {loading ? 'Laddar...' : profile?.username}
+                </h1>
+                {profile?.location && (
+                  <p className={styles.location}>{profile?.location}</p>
                 )}
               </div>
 
               {isOwnProfile ? (
-                <button type="button" className={styles.btnSecondary}>
+                <button
+                  type="button"
+                  className={styles.btnSecondary}
+                  onClick={() => setIsEditing(true)}
+                >
                   Edit profile
                 </button>
               ) : (
@@ -114,29 +276,30 @@ export function ProfilePage() {
                   type="button"
                   className={isFollowing ? styles.btnSecondary : styles.btnPrimary}
                   onClick={handleToggleFollow}
+                  disabled={followLoading}
                 >
-                  {isFollowing ? 'Following' : 'Follow'}
+                  {isFollowing ? 'Unfollow' : 'Follow'}
                 </button>
               )}
             </div>
 
             <ul className={styles.stats}>
               <li>
-                <strong>{MOCK_POSTS.length}</strong>
-                <span>Rounds</span>
+                <strong>{profile?.times_won ?? 0}</strong>
+                <span>Wins</span>
               </li>
               <li>
-                <strong>{followers}</strong>
+                <strong>{profile?.followers ?? 0}</strong>
                 <span>Followers</span>
               </li>
               <li>
-                <strong>180</strong>
+                <strong>{profile?.following ?? 0}</strong>
                 <span>Following</span>
               </li>
             </ul>
 
             <div className={styles.bio}>
-              {MOCK_PROFILE.bio && <p className={styles.bioText}>{MOCK_PROFILE.bio}</p>}
+              {profile?.bio && <p className={styles.bioText}>{profile.bio}</p>}
             </div>
           </header>
 
@@ -181,6 +344,78 @@ export function ProfilePage() {
             ))}
           </section>
 
+          {/*redigera profil */}
+          {isEditing && (
+            <div
+              className={styles.modalBackdrop}
+              onClick={() => setIsEditing(false)}
+              role="dialog"
+              aria-modal="true"
+            >
+              <div className={styles.editModal} onClick={(e) => e.stopPropagation()}>
+                <h2 className={styles.editTitle}> Redigera Profil</h2>
+
+                <label className={styles.editLabel}>
+                  Användarnamn
+                  <input
+                    className={styles.editInput}
+                    type="text"
+                    value={editUsername}
+                    onChange={(e) => setEditUsername(e.target.value)}
+                  />
+                </label>
+
+                <label className={styles.editLabel}>
+                  Plats
+                  <input
+                    className={styles.editInput}
+                    type="text"
+                    value={editLocation}
+                    onChange={(e) => setEditLocation(e.target.value)}
+                  />
+                </label>
+
+                <label className={styles.editLabel}>
+                  Bio
+                  <textarea
+                    className={styles.editTextarea}
+                    rows={3}
+                    value={editBio}
+                    onChange={(e) => setEditBio(e.target.value)}
+                  />
+                </label>
+
+                {editError && <p className={styles.editError}>{editError}</p>}
+
+                <div className={styles.editButtons}>
+                  <button
+                    type="button"
+                    className={styles.btnSecondary}
+                    onClick={() => setIsEditing(false)}
+                  >
+                    Avbryt
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.btnPrimary}
+                    onClick={handleSaveProfile}
+                    disabled={saving}
+                  >
+                    {saving ? 'Sparar...' : 'Spara'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Inställningar ruta */}
+          <Settings
+            isOpen={isSettingsOpen}
+            onClose={() => setIsSettingsOpen(false)}
+            email={userEmail}
+            onLogout={handleLogout}
+          />
+
           {selectedPost && (
             <div
               className={styles.modalBackdrop}
@@ -196,9 +431,9 @@ export function ProfilePage() {
                 />
                 <div className={styles.modalSidebar}>
                   <div>
-                    <p className={styles.modalAuthor}>{MOCK_PROFILE.username}</p>
-                    {MOCK_PROFILE.location && (
-                      <p className={styles.modalLocation}>{MOCK_PROFILE.location}</p>
+                    <p className={styles.modalAuthor}>{profile?.username}</p>
+                    {profile?.location && (
+                      <p className={styles.modalLocation}>{profile.location}</p>
                     )}
                     <p className={styles.modalCaption}>{selectedPost.caption}</p>
                   </div>
