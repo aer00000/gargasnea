@@ -158,10 +158,7 @@ export async function joinLobby(rawCode: string): Promise<LobbyResult> {
 
   const { error: joinError } = await supabase
     .from('lobby_players')
-    .upsert(
-      { lobby_id: lobby.id, user_id: user.id },
-      { onConflict: 'lobby_id,user_id' }
-    );
+    .upsert({ lobby_id: lobby.id, user_id: user.id }, { onConflict: 'lobby_id,user_id' });
 
   if (joinError) {
     return { lobby: null, error: joinError.message };

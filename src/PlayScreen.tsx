@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IoMdArrowRoundBack } from "react-icons/io";
+import { IoMdArrowRoundBack } from 'react-icons/io';
 
 import foam from './assets/foam.svg';
 import BackgroundGradient from './components/BackgroundGradient.tsx';
@@ -16,7 +16,7 @@ function PlayScreen(_props: PlayScreenProps) {
   const [showGame, setShowGame] = useState(false);
   const [isReturning, setIsReturning] = useState(false);
   const [menuReturning, setMenuReturning] = useState(false);
-  
+
   function hostGame() {
     setMenuReturning(false);
     setGameMode('host');
@@ -40,41 +40,45 @@ function PlayScreen(_props: PlayScreenProps) {
   }
 
   return (
-    <div className={`${styles.mainScreen} ${
-      animationFinished ? styles.animationFinished : ''
-    }`}>
+    <div
+      className={`${styles.mainScreen} ${
+        animationFinished ? styles.animationFinished : ''
+      }`}
+    >
       <div
         className={`
           ${styles.buttonContainer} 
           ${buttonAnimationClass}`}
         onAnimationEnd={(e) => {
-          if (e.target !== e.currentTarget) {return};
+          if (e.target !== e.currentTarget) {
+            return;
+          }
 
           if (gameMode !== null && !showGame) {
             setShowGame(true);
           }
         }}
       >
-        <button 
-        className={`${styles.lobbyButton} ${styles.hostButton}`}  // Ta bort hostbutton om den inte behövs
-        onClick={hostGame}
+        <button
+          className={`${styles.lobbyButton} ${styles.hostButton}`} // Ta bort hostbutton om den inte behövs
+          onClick={hostGame}
         >
           Host Game
         </button>
-        <button 
-        className={`${styles.lobbyButton} ${styles.hostButton}`}  // Ta bort hostbutton om den inte behövs
-        onClick={joinGame}
+        <button
+          className={`${styles.lobbyButton} ${styles.hostButton}`} // Ta bort hostbutton om den inte behövs
+          onClick={joinGame}
         >
           Join Lobby
         </button>
       </div>
-      <div 
-      className={styles.liquid}
-      onAnimationEnd={(e) => {
-        if (e.target === e.currentTarget) {
-          setAnimationFinished(true);
-        }
-      }}
+      <div
+        className={styles.liquid}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget) {
+            setAnimationFinished(true);
+          }
+        }}
       >
         <img src={foam} className={styles.foam} />
         <BackgroundGradient>
@@ -84,23 +88,24 @@ function PlayScreen(_props: PlayScreenProps) {
       </div>
 
       {showGame && (
-        <div className={`${styles.gameContainer} ${isReturning ? styles.gameExit : ''}`}
-        onAnimationEnd={(e) => {
-          if (
-            e.target === e.currentTarget && isReturning
-          ) {
-            setShowGame(false);
-            setGameMode(null);
-            setIsReturning(false);
-            setMenuReturning(true);
-          }
-        }}>
-          <button 
+        <div
+          className={`${styles.gameContainer} ${isReturning ? styles.gameExit : ''}`}
+          onAnimationEnd={(e) => {
+            if (e.target === e.currentTarget && isReturning) {
+              setShowGame(false);
+              setGameMode(null);
+              setIsReturning(false);
+              setMenuReturning(true);
+            }
+          }}
+        >
+          <button
             className={styles.backButton}
             onClick={backToMenu}
             disabled={isReturning}
           >
-            <IoMdArrowRoundBack/></button>
+            <IoMdArrowRoundBack />
+          </button>
           {gameMode === 'host' && (
             <div className={styles.centerContainer}>
               <h1>Host Game</h1>
@@ -118,11 +123,6 @@ function PlayScreen(_props: PlayScreenProps) {
       )}
     </div>
   );
-  
-
-  
 }
-
-
 
 export default PlayScreen;

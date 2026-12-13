@@ -13,24 +13,24 @@ const BUBBLES = Array.from({ length: BUBBLE_COUNT }, (_, index) => ({
 }));
 
 function Bubbles() {
-    return (
-        <div>
-            {BUBBLES.map((bubble) => (
-                <span
-                    key={bubble.id}
-                    className={styles.bubble}
-                    style={
-                    {
-                        '--left': bubble.left,
-                        '--size': bubble.size,
-                        '--duration': bubble.duration,
-                        '--delay': bubble.delay
-                    } as CSSProperties
-                    }
-                />
-            ))}
-        </div>
-    )
+  return (
+    <div>
+      {BUBBLES.map((bubble) => (
+        <span
+          key={bubble.id}
+          className={styles.bubble}
+          style={
+            {
+              '--left': bubble.left,
+              '--size': bubble.size,
+              '--duration': bubble.duration,
+              '--delay': bubble.delay
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
 }
 
 export default Bubbles;
