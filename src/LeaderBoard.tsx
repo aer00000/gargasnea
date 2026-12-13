@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react';
+import { Link } from 'react-router';
 
 import NavbarWrapper from './components/NavbarWrapper.tsx';
 import styles from './Leaderboard.module.css';
@@ -95,16 +96,28 @@ export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardP
         </td>
       </tr>
     );
-  } else {
+    } else {
     // Index för placering
     tableRows = topUsers.map((user, index) => (
       <tr key={user.id}>
         <td>{index + 1}</td>
-        <td>{user.username || 'Player'}</td>
+        <td>
+          {user.username ? (
+            <Link
+              to={`/profile/${encodeURIComponent(user.username)}`}
+              className={styles.rowLink}
+            >
+              {user.username}
+            </Link>
+          ) : (
+            'Player'
+          )}
+        </td>
         <td>{user.times_won}</td>
       </tr>
     ));
   }
+
 
   return (
     <NavbarWrapper>
