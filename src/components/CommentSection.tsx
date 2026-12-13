@@ -63,7 +63,8 @@ function CommentSection({ postId, onOutsideClick }: CommentSectionProps) {
         text: comment.trim()
       })
       .select()
-      .single();
+      .select()
+      .single<commentData>();
 
     if (error) {
       console.error(error);

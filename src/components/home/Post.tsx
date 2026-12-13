@@ -12,6 +12,7 @@ import Subtext from '../Subtext';
 import styles from './Post.module.css';
 
 interface AuthorData {
+  id: string;
   username: string;
   avatar_url: string | null;
 }

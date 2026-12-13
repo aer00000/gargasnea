@@ -27,6 +27,12 @@ interface ScoreRow {
   user_id: string;
   sips: number;
 }
+interface RoundScoresState {
+  roundId: string | null;
+  items: ScoreRow[];
+}
+
+const EMPTY_SCORES: ScoreRow[] = [];
 
 interface GameRoomProps {
   lobby: Lobby;
@@ -140,7 +146,10 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
   const [countdown, setCountdown] = useState(3);
   const [players, setPlayers] = useState<PlayerRow[]>([]);
   const [rounds, setRounds] = useState<RoundRow[]>([]);
-  const [scores, setScores] = useState<ScoreRow[]>([]);
+  const [scoresState, setScoresState] = useState<RoundScoresState>({
+    roundId: null,
+    items: []
+  });
 
   const [sipInput, setSipInput] = useState(3);
   const [submitting, setSubmitting] = useState(false);
@@ -154,6 +163,10 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
   const isHost = lobby.host_id === currentUserId;
   const currentRound = rounds.at(lobby.current_round_index) ?? null;
   const currentRoundId = currentRound?.id ?? null;
+  const scores =
+  currentRoundId !== null && scoresState.roundId === currentRoundId
+    ? scoresState.items
+    : EMPTY_SCORES;
 
   // 3, 2, 1 countdown when entering the game
   useEffect(() => {
@@ -272,7 +285,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
         return;
       }
 
-      setScores(parseScores(data));
+      setScoresState({ roundId, items: parseScores(data) });
     }
 
     void loadScores(currentRoundId);
@@ -386,7 +399,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
       .select('user_id, sips')
       .eq('round_id', currentRound.id);
 
-    setScores(parseScores(updatedScores));
+    setScoresState({ roundId: currentRound.id, items: parseScores(updatedScores) });
     setSipInput(3);
     setSubmitting(false);
   }

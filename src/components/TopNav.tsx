@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 
+import { useUserData } from '../hooks/useUserData';
 import Notifications from './Notifications';
-import ProfileButton from './ProfileButton';
+import ProfilePicture from './ProfilePicture';
 import Title from './Title';
 import styles from './TopNav.module.css';
 
@@ -10,12 +11,14 @@ interface TopNavProps {
   right?: ReactNode;
 }
 
-function TopNav({ left = <Notifications />, right = <ProfileButton /> }: TopNavProps) {
+function TopNav({ left, right }: TopNavProps) {
+  const { authUser } = useUserData();
+
   return (
     <div className={styles.navBar}>
-      {left}
+      {left ?? <Notifications />}
       <Title />
-      {right}
+      {right ?? <ProfilePicture size={40} user_id={authUser?.id} linkToProfile />}
     </div>
   );
 }
