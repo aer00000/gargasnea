@@ -52,7 +52,7 @@ function Login() {
         </div> */}
 
         {/* Ännu bubbligare bubblor hälsningar neoma */}
-        <Bubbles></Bubbles>
+        <Bubbles />
 
         <div className={styles.middle}>
           <h1 className={styles.title}>🍻 GARGASNEA 🍻</h1>

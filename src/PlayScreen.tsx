@@ -6,7 +6,11 @@ import Bubbles from './components/Bubbles.tsx';
 import { IoMdArrowRoundBack } from "react-icons/io";
 import styles from './PlayScreen.module.css';
 
-function PlayScreen() {
+interface PlayScreenProps {
+  onClose?: () => void;
+}
+
+function PlayScreen(_props: PlayScreenProps) {
   const [animationFinished, setAnimationFinished] = useState(false);
   const [gameMode, setGameMode] = useState<'host' | 'join' | null>(null);
   const [showGame, setShowGame] = useState(false);
@@ -72,7 +76,7 @@ function PlayScreen() {
         <img src={foam} className={styles.foam} />
         <BackgroundGradient>
           <div className={styles.beer} />
-          <Bubbles></Bubbles>
+          <Bubbles />
         </BackgroundGradient>
       </div>
 
