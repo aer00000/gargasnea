@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-
+import { Link } from 'react-router';
 import placeholderImg from '../assets/placeholder.jpg';
 import { supabase } from '../supabaseClient';
 import styles from './ProfilePicture.module.css';
@@ -7,19 +7,19 @@ import styles from './ProfilePicture.module.css';
 interface ProfilePictureProps {
   size: number;
   user_id?: string | null;
+  linkToProfile?: boolean;
 }
 
-function ProfilePicture({ size, user_id }: ProfilePictureProps) {
+function ProfilePicture({ size, user_id, linkToProfile = false }: ProfilePictureProps) {
   const [imgSrc, setImgSrc] = useState<string>(placeholderImg);
 
   useEffect(() => {
     let isCurrent = true;
 
     async function fetchProfilePicture() {
-      if (!user_id) {
-        setImgSrc(placeholderImg);
-        return;
-      }
+      setImgSrc(placeholderImg);
+
+      if (!user_id) return;
 
       const { data, error } = await supabase
         .from('users')
@@ -31,7 +31,6 @@ function ProfilePicture({ size, user_id }: ProfilePictureProps) {
 
       if (error) {
         console.error(error);
-        setImgSrc(placeholderImg);
         return;
       }
 
@@ -45,7 +44,7 @@ function ProfilePicture({ size, user_id }: ProfilePictureProps) {
     };
   }, [user_id]);
 
-  return (
+  const image = (
     <img
       className={styles.pic}
       width={size}
@@ -53,10 +52,21 @@ function ProfilePicture({ size, user_id }: ProfilePictureProps) {
       src={imgSrc}
       alt="Profile picture"
       onError={(e) => {
+        e.currentTarget.onerror = null;
         e.currentTarget.src = placeholderImg;
       }}
     />
   );
+
+  if (linkToProfile && user_id) {
+    return (
+      <Link to={`/profile/${user_id}`} aria-label="View profile">
+        {image}
+      </Link>
+    );
+  }
+
+  return image;
 }
 
 export default ProfilePicture;

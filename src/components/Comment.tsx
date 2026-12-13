@@ -40,7 +40,7 @@ function Comment({ timestamp, text, user_id }: commentProps) {
   return !userData ? null : (
     <div className={styles.container}>
       <div>
-        <ProfilePicture size={35} user_id={user_id} />
+        <ProfilePicture size={35} user_id={user_id} linkToProfile />
       </div>
       <div className={styles.commentBody}>
         <div>
