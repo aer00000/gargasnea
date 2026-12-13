@@ -1,33 +1,128 @@
+import { useEffect, useState } from 'react';
+
 import placeholderImg from '../../assets/placeholder.jpg';
+import { useUserData } from '../../hooks/useUserData';
+import { supabase } from '../../supabaseClient';
 import Actionbar from '../Actionbar';
-// import DividerLine from '../DividerLine';
 import ProfilePicture from '../ProfilePicture';
 import Subtext from '../Subtext';
 import styles from './Post.module.css';
 
-interface Post {
+export interface PostData {
   id: string;
-  image_url: string;
-  likes_count: number;
-  comments_count: number;
+  user_id: string;
+  timestamp: number;
+  description: string;
 }
 
-function Post() {
-  return (
+interface PostProps {
+  post: PostData;
+}
+
+function Post({ post }: PostProps) {
+  const [likeCount, setLikeCount] = useState<number>(0);
+  const [isLiked, setIsLiked] = useState<boolean>(false);
+  const { userData, loading } = useUserData();
+
+  useEffect(() => {
+    async function fetchLikes() {
+      const { count, error } = await supabase
+        .from('post_likes')
+        .select('*', { count: 'exact', head: true })
+        .eq('post_id', post.id);
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      setLikeCount(count ?? 0);
+
+      const {
+        data: { user }
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        return;
+      }
+
+      // Kontrollera om användaren gillat inlägget
+      const { data: like, error: likeError } = await supabase
+        .from('post_likes')
+        .select('post_id')
+        .eq('post_id', post.id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (likeError) {
+        console.error(likeError);
+        return;
+      }
+
+      setIsLiked(like !== null);
+    }
+
+    void fetchLikes();
+  }, [post.id]);
+
+  async function handleLike() {
+    const {
+      data: { user }
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return;
+    }
+
+    if (isLiked) {
+      // Ta bort like
+
+      const { error } = await supabase
+        .from('post_likes')
+        .delete()
+        .eq('post_id', post.id)
+        .eq('user_id', user.id);
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      setIsLiked(false);
+      setLikeCount((prev) => prev - 1);
+    } else {
+      // Lägg till like
+
+      const { error } = await supabase.from('post_likes').insert({
+        post_id: post.id,
+        user_id: user.id
+      });
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      setIsLiked(true);
+      setLikeCount((prev) => prev + 1);
+    }
+  }
+
+  return loading ? null : (
     <div className={styles.container}>
       <div className={styles.postHeaderContainer}>
         <ProfilePicture size={50} imgSource={null} />
         <div className={styles.postNameContainer}>
-          <h5>John smitty +5</h5>
-          <Subtext>För 2 veckor sedan • 9 Nov 03:42</Subtext>
+          <h5>{userData?.username} +5</h5>
+          <Subtext>{post.timestamp}</Subtext>
         </div>
       </div>
       <div className={styles.imageContainer}>
         <img className={styles.postImage} src={placeholderImg} alt="temp" />
       </div>
       <div className={styles.postBodyContainer}>
-        <Actionbar />
-        <p>hello my name john</p>
+        <Actionbar likeCount={likeCount} isLiked={isLiked} onLike={handleLike} />
+        <p>{post.description}</p>
         <Subtext>Lion bar -&gt; pigeon street -&gt; diddy bar</Subtext>
       </div>
     </div>

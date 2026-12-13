@@ -9,7 +9,7 @@
   justify-content: space-evenly;
   overflow: visible;
   align-items: center;
-  box-shadow: 0 -1rem 2rem rgba(0, 0, 0, 0.5);
+  box-shadow: 0 -1rem 2rem rgba(0, 0, 0, 0.25);
   background-color: #1c1c1c;
   color: #f5f5f5;
   flex-shrink: 0;
@@ -30,6 +30,10 @@
 
 .button:hover {
   color: lightgray;
+}
+
+.button[aria-current='page'] {
+  color: orange;
 }
 
 .playButton {
