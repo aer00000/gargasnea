@@ -12,14 +12,17 @@ function Feed() {
   useEffect(() => {
     async function fetchPosts() {
       const { data, error } = await supabase
-      .from('posts')
-      .select(`
+        .from('posts')
+        .select(
+          `
         *,
         author:users!posts_user_id_fkey (
+        id,
           username
         )
-      `)
-      .order('timestamp', { ascending: false });
+      `
+        )
+        .order('timestamp', { ascending: false });
 
       if (error) {
         console.error(error);

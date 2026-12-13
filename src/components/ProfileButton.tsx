@@ -9,10 +9,7 @@ function ProfileButton() {
 
   return (
     <Link to="/profile" className={styles.item} aria-label="Profile">
-      <ProfilePicture
-        size={40}
-        imgSource={userData?.avatar_url ?? null}
-      />
+      <ProfilePicture size={40} user_id={userData?.id} />
     </Link>
   );
 }

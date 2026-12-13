@@ -18,6 +18,7 @@ export interface PostData {
 }
 
 interface AuthorData {
+  id: string;
   username: string;
   avatar_url: string | null;
 }
@@ -143,7 +144,7 @@ function Post({ post }: PostProps) {
         />
       )}
       <div className={styles.postHeaderContainer}>
-        <ProfilePicture size={50} imgSource={post.author.avatar_url} />
+        <ProfilePicture size={50} user_id={post.author.id} />
         <div className={styles.postNameContainer}>
           <h5>{post.author.username} +5</h5>
           <Subtext>{new Date(post.timestamp).toLocaleString('sv-SE')}</Subtext>

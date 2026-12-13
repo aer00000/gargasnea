@@ -231,7 +231,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
           {players.map((player) => (
             <li key={player.user_id} className={styles.playerRow}>
               <div className={styles.playerInfo}>
-                <ProfilePicture size={32} imgSource={player.avatar_url} />
+                <ProfilePicture size={32} user_id={player.user_id} />
                 <span>{player.username}</span>
               </div>
               {player.user_id === lobby.host_id && (
