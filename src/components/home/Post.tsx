@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { MdChevronLeft, MdChevronRight } from 'react-icons/md';
+import { Link } from 'react-router';
 
 import placeholderImg from '../../assets/placeholder.jpg';
 import { supabase } from '../../supabaseClient';
@@ -14,6 +16,17 @@ interface AuthorData {
   avatar_url: string | null;
 }
 
+export interface PostData {
+  id: string;
+  user_id: string;
+  timestamp: string | number;
+  description: string;
+  image_urls: string[] | null;
+  route: string | null;
+  winning_score: number | null;
+  author: AuthorData | null;
+}
+
 interface PostProps {
   post: PostData;
 }
@@ -23,6 +36,17 @@ function Post({ post }: PostProps) {
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [commentCount, setCommentCount] = useState<number>(0);
   const [showComments, setShowComments] = useState(false);
+
+  //Karusell
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const touchStartXRef = useRef<number | null>(null);
+
+  const images =
+    post.image_urls && post.image_urls.length > 0 ? post.image_urls : [placeholderImg];
+  const hasMultipleImages = images.length > 1;
+  const authorName = post.author?.username ?? 'Spelare';
+  const authorAvatar = post.author?.avatar_url ?? null;
+  const profilePath = `/profile/${post.user_id}`;
 
   useEffect(() => {
     async function fetchLikes() {
@@ -126,6 +150,34 @@ function Post({ post }: PostProps) {
     }
   }
 
+  function handlePrevSlide() {
+    setCurrentSlide((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  }
+
+  function handleNextSlide() {
+    setCurrentSlide((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+  }
+
+  function handleTouchStart(clientX: number) {
+    touchStartXRef.current = clientX;
+  }
+
+  function handleTouchEnd(clientX: number) {
+    if (touchStartXRef.current === null || !hasMultipleImages) {
+      return;
+    }
+    const deltaX = clientX - touchStartXRef.current;
+    touchStartXRef.current = null;
+
+    if (deltaX > 40) {
+      handlePrevSlide();
+    } else if (deltaX < -40) {
+      handleNextSlide();
+    }
+  }
+
+  const activeImage = images.at(currentSlide) ?? placeholderImg;
+
   return (
     <div className={styles.container}>
       {showComments && (
@@ -134,15 +186,85 @@ function Post({ post }: PostProps) {
           onOutsideClick={() => setShowComments((prev) => !prev)}
         />
       )}
+
       <div className={styles.postHeaderContainer}>
-        <ProfilePicture size={50} imgSource={post.author.avatar_url} />
+        <Link to={profilePath} className={styles.avatarLink}>
+          <ProfilePicture size={50} imgSource={authorAvatar} />
+        </Link>
+
         <div className={styles.postNameContainer}>
-          <h5>{post.author.username} +5</h5>
+          <div className={styles.headerTopRow}>
+            <Link to={profilePath} className={styles.authorLink}>
+              <h5>{authorName}</h5>
+            </Link>
+            {post.winning_score !== null && (
+              <span className={styles.scoreBadge}>{post.winning_score} sips</span>
+            )}
+          </div>
           <Subtext>{new Date(post.timestamp).toLocaleString('sv-SE')}</Subtext>
         </div>
       </div>
-      <div className={styles.imageContainer}>
-        <img className={styles.postImage} src={placeholderImg} alt="temp" />
+
+      <div
+        className={styles.imageContainer}
+        onTouchStart={(e) => {
+          const touch = e.touches.item(0);
+          if (touch) {
+            handleTouchStart(touch.clientX);
+          }
+        }}
+        onTouchEnd={(e) => {
+          const touch = e.changedTouches.item(0);
+          if (touch) {
+            handleTouchEnd(touch.clientX);
+          }
+        }}
+      >
+        <img
+          className={styles.postImage}
+          src={activeImage}
+          alt={`${authorName} runda ${String(currentSlide + 1)}`}
+        />
+
+        {hasMultipleImages && (
+          <>
+            <span className={styles.slideCounter}>
+              {currentSlide + 1} / {images.length}
+            </span>
+
+            <button
+              type="button"
+              aria-label="Föregående bild"
+              className={`${styles.carouselBtn} ${styles.carouselBtnPrev}`}
+              onClick={handlePrevSlide}
+            >
+              <MdChevronLeft />
+            </button>
+
+            <button
+              type="button"
+              aria-label="Nästa bild"
+              className={`${styles.carouselBtn} ${styles.carouselBtnNext}`}
+              onClick={handleNextSlide}
+            >
+              <MdChevronRight />
+            </button>
+
+            <div className={styles.dotsContainer}>
+              {images.map((imgUrl, index) => (
+                <button
+                  key={`${imgUrl}-${String(index)}`}
+                  type="button"
+                  aria-label={`Gå till bild ${String(index + 1)}`}
+                  className={`${styles.dot} ${
+                    index === currentSlide ? styles.dotActive : ''
+                  }`}
+                  onClick={() => setCurrentSlide(index)}
+                />
+              ))}
+            </div>
+          </>
+        )}
       </div>
       <div className={styles.postBodyContainer}>
         <Actionbar
@@ -154,12 +276,12 @@ function Post({ post }: PostProps) {
         />
         <DividerLine />
         <p>
-          <span>
-            <b>{post.author.username}</b>
-          </span>{' '}
+          <Link to={profilePath} className={styles.authorLink}>
+            <b>{authorName}</b>
+          </Link>{' '}
           {post.description}
         </p>
-        <Subtext>Lion bar -&gt; pigeon street -&gt; diddy bar</Subtext>
+        {post.route && <Subtext>{post.route}</Subtext>}
       </div>
     </div>
   );

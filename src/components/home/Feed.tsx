@@ -10,16 +10,32 @@ function Feed() {
   const [posts, setPosts] = useState<PostData[]>([]);
 
   useEffect(() => {
+    let isCurrent = true;
+
     async function fetchPosts() {
       const { data, error } = await supabase
-      .from('posts')
-      .select(`
-        *,
+        .from('posts')
+        .select(
+          `
+          id,
+          user_id,
+          timestamp,
+          description,
+          image_urls,
+          route,
+          winning_score,
         author:users!posts_user_id_fkey (
-          username
+          username,
+          avatar_url
         )
-      `)
-      .order('timestamp', { ascending: false });
+      `
+        )
+        .order('timestamp', { ascending: false })
+        .returns<PostData[]>();
+
+      if (!isCurrent) {
+        return;
+      }
 
       if (error) {
         console.error(error);
@@ -30,10 +46,15 @@ function Feed() {
     }
 
     void fetchPosts();
+
+    return () => {
+      isCurrent = false;
+    };
   }, []);
 
   return (
     <div className={styles.page}>
+      {posts.length === 0 && <p className={styles.emptyText}>Inga inlägg funna</p>}
       {posts.map((post) => (
         <div key={post.id} className={styles.postContainer}>
           <DividerLine />
