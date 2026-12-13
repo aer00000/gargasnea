@@ -21,6 +21,24 @@ interface Profile {
   avatar_url: string | null;
 }
 
+interface UserRow {
+  username: string | null;
+  times_won: number | null;
+}
+
+function parseUserRow(data: unknown): UserRow | null {
+  if (typeof data !== 'object' || data === null) {
+    return null;
+  }
+  const username =
+    'username' in data && typeof data.username === 'string' && data.username.length > 0
+      ? data.username
+      : null;
+  const timesWon =
+    'times_won' in data && typeof data.times_won === 'number' ? data.times_won : null;
+  return { username, times_won: timesWon };
+}
+
 interface Post {
   id: string;
   image_url: string;
@@ -58,7 +76,7 @@ export function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState('');
 
-  //Övrig UI states
+  // Övrig UI states
   const [isFollowing, setIsFollowing] = useState(false);
   const [followLoading, setFollowLoading] = useState(false);
   const [activeTab, setActiveTab] = useState<'posts' | 'saved'>('posts');
@@ -67,7 +85,8 @@ export function ProfilePage() {
   const isOwnProfile = !userId || userId === currentUserId;
 
   useEffect(() => {
-    let isCurrent = true;
+    let cancelled = false;
+    const isCancelled = () => cancelled;
 
     async function loadUserProfile() {
       const {
@@ -79,7 +98,9 @@ export function ProfilePage() {
         return;
       }
 
-      if (!isCurrent) return;
+      if (isCancelled()) {
+        return;
+      }
       setCurrentUserId(user.id);
       setUserEmail(user.email ?? '');
 
@@ -109,25 +130,35 @@ export function ProfilePage() {
           : Promise.resolve({ data: null })
       ]);
 
-      if (!isCurrent) return;
+      if (isCancelled()) {
+        return;
+      }
+
+      const dbUser = parseUserRow(userRes.data);
+      const metadata = user.user_metadata as Record<string, unknown>;
+      const metaUsername =
+        typeof metadata.username === 'string' && metadata.username.length > 0
+          ? metadata.username
+          : null;
+      const metaDisplayName =
+        typeof metadata.display_name === 'string' && metadata.display_name.length > 0
+          ? metadata.display_name
+          : null;
+      const emailUsername = user.email?.split('@')[0] ?? null;
+
       // Om användarnamn inte finns i databasen så kör på nästa bästa användarnamn.
-      const resolvedUsername =
-        userRes.data?.username ||
-        (targetId === user.id
-          ? user.user_metadata?.username ||
-            user.user_metadata?.display_name ||
-            user.email?.split('@')[0]
-          : null) ||
-        'Spelare';
+      const ownFallbackUsername =
+        targetId === user.id ? (metaUsername ?? metaDisplayName ?? emailUsername) : null;
+      const resolvedUsername = dbUser?.username ?? ownFallbackUsername ?? 'Spelare';
 
       setProfile({
         id: targetId,
         username: resolvedUsername,
-        times_won: Number(userRes.data?.times_won || 0),
-        followers: folowersRes.count || 0,
-        following: followingRes.count || 0,
-        location: editLocation,
-        bio: editBio,
+        times_won: dbUser?.times_won ?? 0,
+        followers: folowersRes.count ?? 0,
+        following: followingRes.count ?? 0,
+        location: null,
+        bio: null,
         avatar_url: null
       });
 
@@ -139,12 +170,14 @@ export function ProfilePage() {
     void loadUserProfile();
 
     return () => {
-      isCurrent = false;
+      cancelled = true;
     };
   }, [navigate, userId]);
 
   async function handleToggleFollow() {
-    if (!currentUserId || !profile || isOwnProfile || followLoading) return;
+    if (!currentUserId || !profile || isOwnProfile || followLoading) {
+      return;
+    }
 
     setFollowLoading(true);
 
@@ -174,7 +207,9 @@ export function ProfilePage() {
   }
 
   async function handleSaveProfile() {
-    if (!profile) return;
+    if (!profile) {
+      return;
+    }
     const trimmed = editUsername.trim();
 
     if (!trimmed) {
@@ -238,7 +273,7 @@ export function ProfilePage() {
       <MdOutlineSettings />
     </button>
   ) : null;
-  // <-- END ADD -->
+
   return (
     <NavbarWrapper topLeft={backButton} topRight={settingsButton}>
       <BackgroundGradient>
@@ -248,7 +283,7 @@ export function ProfilePage() {
               <div className={styles.avatar}>
                 <img
                   src={profile?.avatar_url ?? placeholderImg}
-                  alt={`${profile?.username || 'Användare'}s profilbild`}
+                  alt={`${profile?.username ?? 'Användare'}s profilbild`}
                 />
               </div>
             </div>
@@ -259,7 +294,7 @@ export function ProfilePage() {
                   {loading ? 'Laddar...' : profile?.username}
                 </h1>
                 {profile?.location && (
-                  <p className={styles.location}>{profile?.location}</p>
+                  <p className={styles.location}>{profile.location}</p>
                 )}
               </div>
 
@@ -267,7 +302,12 @@ export function ProfilePage() {
                 <button
                   type="button"
                   className={styles.btnSecondary}
-                  onClick={() => setIsEditing(true)}
+                  onClick={() => {
+                    setEditUsername(profile?.username ?? '');
+                    setEditLocation(profile?.location ?? '');
+                    setEditBio(profile?.bio ?? '');
+                    setIsEditing(true);
+                  }}
                 >
                   Edit profile
                 </button>
@@ -275,7 +315,9 @@ export function ProfilePage() {
                 <button
                   type="button"
                   className={isFollowing ? styles.btnSecondary : styles.btnPrimary}
-                  onClick={handleToggleFollow}
+                  onClick={() => {
+                    void handleToggleFollow();
+                  }}
                   disabled={followLoading}
                 >
                   {isFollowing ? 'Unfollow' : 'Follow'}
@@ -344,7 +386,7 @@ export function ProfilePage() {
             ))}
           </section>
 
-          {/*redigera profil */}
+          {/* redigera profil */}
           {isEditing && (
             <div
               className={styles.modalBackdrop}
@@ -398,7 +440,9 @@ export function ProfilePage() {
                   <button
                     type="button"
                     className={styles.btnPrimary}
-                    onClick={handleSaveProfile}
+                    onClick={() => {
+                      void handleSaveProfile();
+                    }}
                     disabled={saving}
                   >
                     {saving ? 'Sparar...' : 'Spara'}
@@ -413,7 +457,9 @@ export function ProfilePage() {
             isOpen={isSettingsOpen}
             onClose={() => setIsSettingsOpen(false)}
             email={userEmail}
-            onLogout={handleLogout}
+            onLogout={() => {
+              void handleLogout();
+            }}
           />
 
           {selectedPost && (

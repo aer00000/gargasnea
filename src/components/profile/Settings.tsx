@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { MdClose, MdLogout, MdNotificationsNone, MdOutlineInfo } from 'react-icons/md';
+
 import styles from './Settings.module.css';
 
 interface SettingsModalProps {
@@ -17,7 +18,9 @@ export default function SettingsModal({
 }: SettingsModalProps) {
   const [notifications, setNotifications] = useState(true);
 
-  if (!isOpen) return null;
+  if (!isOpen) {
+    return null;
+  }
 
   return (
     <div
