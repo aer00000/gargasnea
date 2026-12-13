@@ -1,9 +1,9 @@
 import { useState } from 'react';
+import { IoMdArrowRoundBack } from "react-icons/io";
 
 import foam from './assets/foam.svg';
 import BackgroundGradient from './components/BackgroundGradient.tsx';
 import Bubbles from './components/Bubbles.tsx';
-import { IoMdArrowRoundBack } from "react-icons/io";
 import styles from './PlayScreen.module.css';
 
 interface PlayScreenProps {
@@ -31,6 +31,14 @@ function PlayScreen(_props: PlayScreenProps) {
     setIsReturning(true);
   }
 
+  let buttonAnimationClass = '';
+
+  if (gameMode !== null) {
+    buttonAnimationClass = styles.menuExit;
+  } else if (menuReturning) {
+    buttonAnimationClass = styles.menuReturn;
+  }
+
   return (
     <div className={`${styles.mainScreen} ${
       animationFinished ? styles.animationFinished : ''
@@ -38,14 +46,9 @@ function PlayScreen(_props: PlayScreenProps) {
       <div
         className={`
           ${styles.buttonContainer} 
-          ${ gameMode 
-            ? styles.menuExit 
-            : menuReturning
-              ? styles.menuReturn
-              : ''
-          }`}
+          ${buttonAnimationClass}`}
         onAnimationEnd={(e) => {
-          if (e.target !== e.currentTarget) return;
+          if (e.target !== e.currentTarget) {return};
 
           if (gameMode !== null && !showGame) {
             setShowGame(true);
