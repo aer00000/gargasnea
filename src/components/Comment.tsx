@@ -13,16 +13,17 @@ interface commentProps {
 
 interface userData {
   username: string;
+  avatar_url: string | null;
 }
 
 function Comment({ timestamp, text, user_id }: commentProps) {
-  const [userData, setUserData] = useState<userData>();
+  const [userData, setUserData] = useState<userData | null>(null);
 
   useEffect(() => {
     async function fetchUserData() {
       const { data, error } = await supabase
         .from('users')
-        .select('*')
+        .select('username, avatar_url')
         .eq('id', user_id)
         .single();
 
@@ -40,7 +41,7 @@ function Comment({ timestamp, text, user_id }: commentProps) {
   return !userData ? null : (
     <div className={styles.container}>
       <div>
-        <ProfilePicture size={35} imgSource={placeholderImg} />
+        <ProfilePicture size={35} imgSource={userData.avatar_url} />
       </div>
       <div className={styles.commentBody}>
         <div>
