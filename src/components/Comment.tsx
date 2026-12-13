@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import placeholderImg from '../assets/placeholder.jpg';
+//import placeholderImg from '../assets/placeholder.jpg';
 import { supabase } from '../supabaseClient';
 import styles from './Comment.module.css';
 import ProfilePicture from './ProfilePicture';
