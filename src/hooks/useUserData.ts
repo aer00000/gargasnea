@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
 import type { User } from '@supabase/supabase-js';
+import { useEffect, useState } from 'react';
 
 import { supabase } from '../supabaseClient';
 
@@ -10,6 +10,8 @@ interface UserData {
   avatar_url: string | null;
   times_won: number;
   games_played: number;
+  bio: string | null;
+  location: string | null;
 }
 
 export function useUserData(targetUserId?: string) {
@@ -27,7 +29,9 @@ export function useUserData(targetUserId?: string) {
         data: { user }
       } = await supabase.auth.getUser();
 
-      if (!isCurrent) return;
+      if (!isCurrent) {
+        return;
+      }
       setAuthUser(user);
 
       if (!user) {
@@ -42,9 +46,11 @@ export function useUserData(targetUserId?: string) {
         .from('users')
         .select('*')
         .eq('id', idToFetch)
-        .single();
+        .single<UserData>();
 
-      if (!isCurrent) return;
+      if (!isCurrent) {
+        return;
+      }
 
       if (error) {
         console.error(error);

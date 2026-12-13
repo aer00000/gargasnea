@@ -7,8 +7,8 @@ import BackgroundGradient from './BackgroundGradient';
 import NavbarWrapper from './components/NavbarWrapper';
 import Settings from './components/profile/Settings';
 import topNavStyles from './components/TopNav.module.css';
-import styles from './ProfilePage.module.css';
 import { useUserData } from './hooks/useUserData';
+import styles from './ProfilePage.module.css';
 import { supabase } from './supabaseClient';
 
 interface Post {
@@ -37,16 +37,13 @@ export function ProfilePage() {
   // Hämtar användardata från hooken
   const { userData, loading, setUserData, authUser } = useUserData(userId);
 
-  // Profiltext
-  const [location, setLocation] = useState<string | null>(null);
-  const [bio, setBio] = useState<string | null>(null);
-
   // edit & settings state
   const [isEditing, setIsEditing] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [editUsername, setEditUsername] = useState('');
   const [editLocation, setEditLocation] = useState('');
   const [editBio, setEditBio] = useState('');
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState('');
 
@@ -80,7 +77,7 @@ export function ProfilePage() {
 
   // skicka ut oinloggade + hämta följare
   useEffect(() => {
-    if (loading) return;
+    if (loading) {return;}
 
     if (!authUser) {
       void navigate('/');
@@ -94,7 +91,7 @@ export function ProfilePage() {
         supabase
           .from('follows')
           .select('*', { count: 'exact', head: true })
-          .eq('followed_id', targetId),
+          .eq('following_id', targetId),
         supabase
           .from('follows')
           .select('*', { count: 'exact', head: true })
@@ -109,7 +106,7 @@ export function ProfilePage() {
           : Promise.resolve({ data: null })
       ]);
 
-      if (!isCurrent) return;
+      if (!isCurrent) {return;}
 
       setFollowersCount(followersRes.count ?? 0);
       setFollowingCount(followingRes.count ?? 0);
@@ -123,9 +120,18 @@ export function ProfilePage() {
     };
   }, [loading, authUser, userId, navigate]);
 
+  function openEditScreen() {
+    setEditUsername(userData?.username ?? displayUsername);
+    setEditLocation(userData?.location ?? '');
+    setEditBio(userData?.bio ?? '');
+    setAvatarFile(null);
+    setEditError('');
+    setIsEditing(true);
+  }
+
   async function handleToggleFollow() {
     const targetId = userData?.id ?? userId;
-    if (!authUser || !targetId || isOwnProfile || followLoading) return;
+    if (!authUser || !targetId || isOwnProfile || followLoading) {return;}
 
     setFollowLoading(true);
 
@@ -156,10 +162,12 @@ export function ProfilePage() {
   }
 
   async function handleSaveProfile() {
-    if (!userData) return;
-    const trimmed = editUsername.trim();
+    if (!userData) {return;}
+    const trimmedUsername = editUsername.trim();
+    const trimmedLocation = editLocation.trim() || null;
+    const trimmedBio = editBio.trim() || null;
 
-    if (!trimmed) {
+    if (!trimmedUsername) {
       setEditError('Användarnamn kan inte vara tomt.');
       return;
     }
@@ -167,9 +175,39 @@ export function ProfilePage() {
     setSaving(true);
     setEditError('');
 
+    let nextAvatarUrl = userData.avatar_url;
+
+    // Ladda upp nya profilbilder
+    if (avatarFile) {
+      const fileExt = avatarFile.name.split('.').pop() || 'jpg';
+      const filePath = `${userData.id}/avatar-${Date.now()}.${fileExt}`;
+
+      const { error: uploadError } = await supabase.storage
+        .from('avatars')
+        .upload(filePath, avatarFile, { upsert: true });
+
+      if (uploadError) {
+        setSaving(false);
+        setEditError('Kunde inte ladda upp profilbilden.');
+        return;
+      }
+
+      const { data: publicUrlData } = supabase.storage
+        .from('avatars')
+        .getPublicUrl(filePath);
+
+      nextAvatarUrl = publicUrlData.publicUrl;
+    }
+
+    // spara username, location, bio coh avatar_url i supabase
     const { error } = await supabase
       .from('users')
-      .update({ username: trimmed })
+      .update({
+        username: trimmedUsername,
+        location: trimmedLocation,
+        bio: trimmedBio,
+        avatar_url: nextAvatarUrl
+      })
       .eq('id', userData.id);
 
     if (error) {
@@ -183,13 +221,17 @@ export function ProfilePage() {
     }
 
     await supabase.auth.updateUser({
-      data: { username: trimmed, display_name: trimmed }
+      data: { username: trimmedUsername, display_name: trimmedUsername }
     });
 
     // Uppdaterar hookens state direkt utan omladdning
-    setUserData({ ...userData, username: trimmed });
-    setLocation(editLocation.trim() || null);
-    setBio(editBio.trim() || null);
+    setUserData({
+      ...userData,
+      username: trimmedUsername,
+      location: trimmedLocation,
+      bio: trimmedBio,
+      avatar_url: nextAvatarUrl
+    });
     setSaving(false);
     setIsEditing(false);
   }
@@ -246,14 +288,16 @@ export function ProfilePage() {
                 <h1 className={styles.username}>
                   {loading ? 'Laddar...' : displayUsername}
                 </h1>
-                {location && <p className={styles.location}>{location}</p>}
+                {userData?.location && (
+                  <p className={styles.location}>{userData.location}</p>
+                )}
               </div>
 
               {isOwnProfile ? (
                 <button
                   type="button"
                   className={styles.btnSecondary}
-                  onClick={() => setIsEditing(true)}
+                  onClick={openEditScreen}
                 >
                   Edit profile
                 </button>
@@ -285,7 +329,7 @@ export function ProfilePage() {
             </ul>
 
             <div className={styles.bio}>
-              {bio && <p className={styles.bioText}>{bio}</p>}
+              {userData?.bio && <p className={styles.bioText}>{userData.bio}</p>}
             </div>
           </header>
 
@@ -418,7 +462,9 @@ export function ProfilePage() {
                 <div className={styles.modalSidebar}>
                   <div>
                     <p className={styles.modalAuthor}>{displayUsername}</p>
-                    {location && <p className={styles.modalLocation}>{location}</p>}
+                    {userData?.location && (
+                      <p className={styles.modalLocation}>{userData.location}</p>
+                    )}
                     <p className={styles.modalCaption}>{selectedPost.caption}</p>
                   </div>
                   <div className={styles.modalFooter}>
