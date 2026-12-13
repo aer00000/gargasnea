@@ -14,7 +14,12 @@
   /* top: 50%; */
   left: 50%;
 
-  width: 100%;
+  width: 70%;
+  height: fit-content;
+  padding-top: 5vh;
+  padding-bottom: 5vh;
+  padding-left: 5vw;
+  padding-right: 5vw;
   /* height: 100vh; */
   /* overflow: hidden; */
   transform: translate(-50%, -50%);
@@ -22,21 +27,15 @@
   justify-content: center;
   align-items: center;
   flex-direction: column;
-
+  border-radius: 2vw;
   z-index: 20;
+  background-color: #232221;
+  color: #ad7b2f;
 
-  animation: slideIn 1s ease-in-out forwards;
+  animation: gameSlideIn 1s ease-in-out forwards;
 }
 
-@keyframes slideIn {
-  from {
-    transform: translateX(-150vw);
-  }
 
-  to {
-    transform: translateX(-50%);
-  }
-}
 
 .mainScreen.animationFinished {
   overflow-y: clip;
@@ -114,12 +113,59 @@
   animation: clickColor 0.2s forwards;
 }
 
-.buttonExit {
-  animation: buttonExit 1s ease-in forwards;
+.centerContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.backButton {
+  position: absolute;
+  /* height: fit-content;
+  width: fit-content; */
+  left: 1vh;
+  top: 1vh;
+  font-size: 5vh;
+  font-weight: bolder;
+  box-shadow: 1px 2px 3px black;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 2vh;
+  padding: 1vw;
+}
+
+.backButton:active {
+  animation: backClickColor 0.2s forwards;
+}
+
+.lobbyCodeInput {
+  width: 80%;
+  height: 5vh;
+  background: #2c2c2c;
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 2.5vh;
+  text-align: center;
+}
+
+.menuExit {
+  animation: menuExit 1s ease-in forwards;
   pointer-events: none;
 }
 
-@keyframes buttonExit {
+.gameExit {
+  animation: gameSlideOut 1s ease-in-out forwards;
+  pointer-events: none;
+}
+
+.menuReturn {
+  animation: menuReturn 1s ease-in-out forwards;
+  pointer-events: auto;
+}
+
+@keyframes menuExit {
   from {
     opacity: 1;
     transform: translateX(0vw);
@@ -128,6 +174,38 @@
   to {
     opacity: 0;
     transform: translateX(100vw);
+  }
+}
+
+@keyframes menuReturn {
+  from {
+    opacity: 0;
+    transform: translateX(100vw);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0vw);
+  }
+}
+
+@keyframes gameSlideIn {
+  from {
+    transform: translateX(-150vw);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes gameSlideOut {
+  from {
+    transform: translateX(-50%);
+  }
+
+  to {
+    transform: translateX(-150vw);
   }
 }
 
@@ -172,6 +250,23 @@
   }
 
   100% {
+    background-color: #232221;
+  }
+}
+
+@keyframes backClickColor {
+  0% {
+    color:#ad7b2f;
+    background-color: #232221;
+  }
+
+  50% {
+    color:#8a6226;
+    background-color: #151414;
+  }
+
+  100% {
+    color:#61451c;
     background-color: #232221;
   }
 }
