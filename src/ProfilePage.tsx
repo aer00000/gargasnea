@@ -3,7 +3,7 @@ import { MdArrowBack, MdOutlineSettings } from 'react-icons/md';
 import { useNavigate, useParams } from 'react-router';
 
 import placeholderImg from './assets/placeholder.jpg';
-import BackgroundGradient from './BackgroundGradient';
+import BackgroundGradient from './components/BackgroundGradient';
 import NavbarWrapper from './components/NavbarWrapper';
 import Settings from './components/profile/Settings';
 import topNavStyles from './components/TopNav.module.css';

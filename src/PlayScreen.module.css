@@ -2,10 +2,44 @@
   position: relative;
   width: 100%;
   height: 100vh;
-  overflow: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.gameContainer {
+  position: absolute;
+  /* top: 50%; */
+  left: 50%;
+
+  width: 100%;
+  /* height: 100vh; */
+  /* overflow: hidden; */
+  transform: translate(-50%, -50%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+
+  z-index: 20;
+
+  animation: slideIn 1s ease-in-out forwards;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-150vw);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.mainScreen.animationFinished {
+  overflow-y: clip;
 }
 
 .liquid {
@@ -27,6 +61,7 @@
 .foam {
   display: block;
   width: 100%;
+  height: 100%;
   transform-origin: bottom center;
   animation: moveFoam 3.5s ease-out forwards;
   z-index: 2;
@@ -38,23 +73,6 @@
     display: block;
     transform-origin: top center;
     animation: moveFoam 3.5s ease-out forwards; */
-}
-
-.bubble {
-  position: absolute;
-  bottom: -2vw;
-  left: var(--left);
-  z-index: 1;
-  width: var(--size);
-  height: var(--size);
-  border-radius: 50%;
-  background: radial-gradient(
-    circle at 30% 30%,
-    rgba(255, 255, 255, 0.8),
-    rgba(255, 255, 255, 0.25)
-  );
-  pointer-events: none;
-  animation: rise var(--duration) ease-in var(--delay) infinite;
 }
 
 .buttonContainer {
@@ -86,6 +104,7 @@
   border: none;
   border-radius: 2vw;
   cursor: pointer;
+  text-align: center;
   font-size: 3.5vh;
   font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
   color: #ad7b2f;
@@ -93,6 +112,23 @@
 
 .lobbyButton:active {
   animation: clickColor 0.2s forwards;
+}
+
+.buttonExit {
+  animation: buttonExit 1s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes buttonExit {
+  from {
+    opacity: 1;
+    transform: translateX(0vw);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateX(100vw);
+  }
 }
 
 @keyframes moveUp {
@@ -106,25 +142,10 @@
 
 @keyframes moveFoam {
   from {
-    transform: translateX(-10vw) scale(1);
+    transform: translateX(-10vw) translateY(5vh) scale(1);
   }
   to {
-    transform: translateX(10vw) scale(2.5);
-  }
-}
-
-@keyframes rise {
-  0% {
-    transform: translate(0, 0);
-    opacity: 0;
-  }
-  15% {
-    opacity: 0.85;
-  }
-
-  100% {
-    transform: translate(-1vw, -105vh);
-    opacity: 0;
+    transform: translateX(10vw) translateY(6vh) scale(2.5);
   }
 }
 
