@@ -96,7 +96,7 @@ function LoginPage({ onNavigate }: PageProps) {
       return;
     }
 
-    navigate('/home');
+    void navigate('/home');
   }
 
   return (
@@ -120,7 +120,9 @@ function LoginPage({ onNavigate }: PageProps) {
 
       <Buttons
         textLabel={loading ? 'Loggar in...' : 'Logga in'}
-        onClick={handleLogin}
+        onClick={() => {
+          void handleLogin();
+        }}
         disabled={loading}
       />
 
@@ -190,7 +192,7 @@ function SignupPage({ onNavigate }: PageProps) {
       return;
     }
 
-    //sparar användaren i public.users tabellen
+    // sparar användaren i public.users tabellen
     if (data.user) {
       const { error: dbError } = await supabase.from('users').insert({
         id: data.user.id,
@@ -209,8 +211,9 @@ function SignupPage({ onNavigate }: PageProps) {
     }
 
     setLoading(false);
-    navigate('/home');
+    void navigate('/home');
   }
+
   return (
     <>
       <TextField
@@ -247,7 +250,9 @@ function SignupPage({ onNavigate }: PageProps) {
 
       <Buttons
         textLabel={loading ? 'Skapar konto...' : 'Skapa konto'}
-        onClick={handleSignup}
+        onClick={() => {
+          void handleSignup();
+        }}
         disabled={loading}
       />
 

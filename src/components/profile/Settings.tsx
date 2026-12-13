@@ -18,7 +18,9 @@ export default function SettingsModal({
 }: SettingsModalProps) {
   const [notifications, setNotifications] = useState(true);
 
-  if (!isOpen) {return null;}
+  if (!isOpen) {
+    return null;
+  }
 
   return (
     <div
