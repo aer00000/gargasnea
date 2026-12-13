@@ -276,3 +276,56 @@
     background-color: #232221;
   }
 }
+.closeButton {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  z-index: 30;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background-color: #232221;
+  color: #f5b82c;
+  font-size: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.activeOverlay {
+  position: absolute;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  animation: gameSlideIn 0.8s ease-in-out forwards;
+}
+
+.joinSubmitButton {
+  margin-top: 1rem;
+  width: 80%;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  background-color: #f5b82c;
+  color: #1c1c1c;
+  font-size: 1.15rem;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+
+.joinSubmitButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.errorText {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #fca5a5;
+  text-align: center;
+}
