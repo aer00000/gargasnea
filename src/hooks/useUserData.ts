@@ -10,8 +10,8 @@ interface UserData {
   avatar_url: string | null;
   times_won: number;
   games_played: number;
-  bio: string | null;
   location: string | null;
+  bio: string | null;
 }
 
 export function useUserData(targetUserId?: string) {
@@ -21,6 +21,7 @@ export function useUserData(targetUserId?: string) {
 
   useEffect(() => {
     let isCurrent = true;
+    const checkCurrent = () => isCurrent;
 
     async function fetchUserData() {
       setLoading(true);
@@ -29,7 +30,7 @@ export function useUserData(targetUserId?: string) {
         data: { user }
       } = await supabase.auth.getUser();
 
-      if (!isCurrent) {
+      if (!checkCurrent()) {
         return;
       }
       setAuthUser(user);
@@ -48,7 +49,7 @@ export function useUserData(targetUserId?: string) {
         .eq('id', idToFetch)
         .single<UserData>();
 
-      if (!isCurrent) {
+      if (!checkCurrent()) {
         return;
       }
 
