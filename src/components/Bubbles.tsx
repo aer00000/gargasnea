@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+
 import styles from './Bubbles.module.css';
 
 const BUBBLE_COUNT = 75;
