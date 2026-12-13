@@ -28,7 +28,8 @@ function CommentSection({ postId, onOutsideClick }: CommentSectionProps) {
       const { data, error } = await supabase
         .from('post_comments')
         .select('*')
-        .eq('post_id', postId);
+        .eq('post_id', postId)
+        .order('timestamp', { ascending: false });
 
       if (error) {
         console.error(error);
@@ -69,7 +70,7 @@ function CommentSection({ postId, onOutsideClick }: CommentSectionProps) {
       return;
     }
 
-    setComments((prev) => [...prev, data]);
+    setComments((prev) => [data, ...prev]);
     setComment('');
   }
 
