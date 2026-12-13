@@ -147,9 +147,15 @@
   background: #2c2c2c;
   border: 1px solid #444;
   border-radius: 6px;
-  color: #fff;
+  color: #ad7b2f;
+  
   font-size: 2.5vh;
   text-align: center;
+}
+
+.lobbyCodeInput::placeholder {
+    color: #ad7b2f;
+    opacity: 0.4;
 }
 
 .menuExit {
