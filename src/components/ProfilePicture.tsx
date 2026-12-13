@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
+
 import placeholderImg from '../assets/placeholder.jpg';
 import { supabase } from '../supabaseClient';
 import styles from './ProfilePicture.module.css';
@@ -19,22 +20,26 @@ function ProfilePicture({ size, user_id, linkToProfile = false }: ProfilePicture
     async function fetchProfilePicture() {
       setImgSrc(placeholderImg);
 
-      if (!user_id) return;
+      if (!user_id) {
+        return;
+      }
 
       const { data, error } = await supabase
         .from('users')
         .select('avatar_url')
         .eq('id', user_id)
-        .maybeSingle();
+        .maybeSingle<{ avatar_url: string | null }>();
 
-      if (!isCurrent) return;
+      if (!isCurrent) {
+        return;
+      }
 
       if (error) {
         console.error(error);
         return;
       }
 
-      setImgSrc(data?.avatar_url || placeholderImg);
+      setImgSrc(data?.avatar_url ?? placeholderImg);
     }
 
     void fetchProfilePicture();
