@@ -13,9 +13,17 @@ interface ActionbarProps {
   likeCount: number;
   isLiked: boolean;
   onLike: () => Promise<void>;
+  commentCount: number;
+  onCommentSection: () => void;
 }
 
-function Actionbar({ likeCount, isLiked, onLike }: ActionbarProps) {
+function Actionbar({
+  likeCount,
+  isLiked,
+  onLike,
+  commentCount,
+  onCommentSection
+}: ActionbarProps) {
   return (
     <div className={styles.actionBar}>
       <div className={styles.left}>
@@ -27,10 +35,10 @@ function Actionbar({ likeCount, isLiked, onLike }: ActionbarProps) {
           {isLiked ? <IoBeer /> : <IoBeerOutline />}
           <p>{likeCount}</p>
         </button>
-        <div className={styles.action}>
+        <button className={styles.action} onClick={onCommentSection}>
           <FaRegComment />
-          <p>225</p>
-        </div>
+          <p>{commentCount}</p>
+        </button>
       </div>
       <div className={styles.action}>
         <FaShareFromSquare />

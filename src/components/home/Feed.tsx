@@ -29,8 +29,6 @@ function Feed() {
     void fetchPosts();
   }, []);
 
-  console.log(posts);
-
   return (
     <div className={styles.page}>
       {posts.map((post) => (
