@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import placeholderImg from '../../assets/placeholder.jpg';
 import { supabase } from '../../supabaseClient';
 import Actionbar from '../Actionbar';
+import CommentSection from '../CommentSection';
 import DividerLine from '../DividerLine';
 import ProfilePicture from '../ProfilePicture';
 import Subtext from '../Subtext';
@@ -27,6 +28,8 @@ interface PostProps {
 function Post({ post }: PostProps) {
   const [likeCount, setLikeCount] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
+  const [commentCount, setCommentCount] = useState<number>(0);
+  const [showComments, setShowComments] = useState(false);
 
   useEffect(() => {
     async function fetchLikes() {
@@ -67,6 +70,24 @@ function Post({ post }: PostProps) {
     }
 
     void fetchLikes();
+  }, [post.id]);
+
+  useEffect(() => {
+    async function fetchCommentCount() {
+      const { count, error } = await supabase
+        .from('post_comments')
+        .select('*', { count: 'exact', head: true })
+        .eq('post_id', post.id);
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      setCommentCount(count ?? 0);
+    }
+
+    void fetchCommentCount();
   }, [post.id]);
 
   async function handleLike() {
@@ -114,6 +135,12 @@ function Post({ post }: PostProps) {
 
   return (
     <div className={styles.container}>
+      {showComments && (
+        <CommentSection
+          postId={post.id}
+          onOutsideClick={() => setShowComments((prev) => !prev)}
+        />
+      )}
       <div className={styles.postHeaderContainer}>
         <ProfilePicture size={50} imgSource={null} />
         <div className={styles.postNameContainer}>
@@ -125,9 +152,20 @@ function Post({ post }: PostProps) {
         <img className={styles.postImage} src={placeholderImg} alt="temp" />
       </div>
       <div className={styles.postBodyContainer}>
-        <Actionbar likeCount={likeCount} isLiked={isLiked} onLike={handleLike} />
+        <Actionbar
+          likeCount={likeCount}
+          isLiked={isLiked}
+          onLike={handleLike}
+          commentCount={commentCount}
+          onCommentSection={() => setShowComments((prev) => !prev)}
+        />
         <DividerLine />
-        <p>{post.description}</p>
+        <p>
+          <span>
+            <b>{post.author.username}</b>
+          </span>{' '}
+          {post.description}
+        </p>
         <Subtext>Lion bar -&gt; pigeon street -&gt; diddy bar</Subtext>
       </div>
     </div>

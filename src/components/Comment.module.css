@@ -1,0 +1,31 @@
+.container {
+  width: auto;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0.75rem;
+  font-size: 0.8rem;
+  gap: 0.5rem;
+}
+
+.container div {
+  flex-shrink: 0;
+}
+
+.commentBody {
+  width: 80%;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+
+.commentBody span {
+  font-size: 0.6rem;
+}
+
+.commentBody span span {
+  color: gray;
+}
