@@ -11,35 +11,6 @@ import { useUserData } from './hooks/useUserData';
 import styles from './ProfilePage.module.css';
 import { supabase } from './supabaseClient';
 
-interface Profile {
-  id: string;
-  username: string;
-  times_won: number;
-  followers: number;
-  following: number;
-  location: string | null;
-  bio: string | null;
-  avatar_url: string | null;
-}
-
-interface UserRow {
-  username: string | null;
-  times_won: number | null;
-}
-
-function parseUserRow(data: unknown): UserRow | null {
-  if (typeof data !== 'object' || data === null) {
-    return null;
-  }
-  const username =
-    'username' in data && typeof data.username === 'string' && data.username.length > 0
-      ? data.username
-      : null;
-  const timesWon =
-    'times_won' in data && typeof data.times_won === 'number' ? data.times_won : null;
-  return { username, times_won: timesWon };
-}
-
 interface Post {
   id: string;
   image_url: string;
@@ -151,7 +122,7 @@ export function ProfilePage() {
     void loadFollowStats();
 
     return () => {
-      cancelled = true;
+      isCurrent = true;
     };
   }, [loading, authUser, userId, navigate]);
 
@@ -329,8 +300,8 @@ export function ProfilePage() {
                 <h1 className={styles.username}>
                   {loading ? 'Laddar...' : displayUsername}
                 </h1>
-                {profile?.location && (
-                  <p className={styles.location}>{profile?.location}</p>
+                {userData?.location && (
+                  <p className={styles.location}>{userData?.location}</p>
                 )}
               </div>
 
