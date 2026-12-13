@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 import placeholderImg from '../../assets/placeholder.jpg';
-import { useUserData } from '../../hooks/useUserData';
 import { supabase } from '../../supabaseClient';
 import Actionbar from '../Actionbar';
+import DividerLine from '../DividerLine';
 import ProfilePicture from '../ProfilePicture';
 import Subtext from '../Subtext';
 import styles from './Post.module.css';
@@ -13,6 +13,11 @@ export interface PostData {
   user_id: string;
   timestamp: number;
   description: string;
+  author: AuthorData;
+}
+
+interface AuthorData {
+  username: string;
 }
 
 interface PostProps {
@@ -22,7 +27,6 @@ interface PostProps {
 function Post({ post }: PostProps) {
   const [likeCount, setLikeCount] = useState<number>(0);
   const [isLiked, setIsLiked] = useState<boolean>(false);
-  const { userData, loading } = useUserData();
 
   useEffect(() => {
     async function fetchLikes() {
@@ -108,13 +112,13 @@ function Post({ post }: PostProps) {
     }
   }
 
-  return loading ? null : (
+  return (
     <div className={styles.container}>
       <div className={styles.postHeaderContainer}>
         <ProfilePicture size={50} imgSource={null} />
         <div className={styles.postNameContainer}>
-          <h5>{userData?.username} +5</h5>
-          <Subtext>{post.timestamp}</Subtext>
+          <h5>{post.author.username} +5</h5>
+          <Subtext>{new Date(post.timestamp).toLocaleString('sv-SE')}</Subtext>
         </div>
       </div>
       <div className={styles.imageContainer}>
@@ -122,6 +126,7 @@ function Post({ post }: PostProps) {
       </div>
       <div className={styles.postBodyContainer}>
         <Actionbar likeCount={likeCount} isLiked={isLiked} onLike={handleLike} />
+        <DividerLine />
         <p>{post.description}</p>
         <Subtext>Lion bar -&gt; pigeon street -&gt; diddy bar</Subtext>
       </div>

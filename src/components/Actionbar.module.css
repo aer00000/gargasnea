@@ -8,14 +8,15 @@
 .left {
   display: flex;
   flex-direction: row;
-  gap: 1.5rem;
+  gap: 2rem;
 }
 
 .action {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.25rem;
+  padding: 0.25rem 0;
 }
 
 button {
