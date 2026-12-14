@@ -613,7 +613,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
         <p className={styles.challengeTitle}>{currentRound.challenge_title}</p>
         <p className={styles.challengeDesc}>{currentRound.challenge_description}</p>
       </div>
-      
+
       {currentRound.phase === 'drinking' &&
         (!myScore ? (
           <div className={styles.sipSection}>
@@ -643,7 +643,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
                 void handleSubmitSips();
               }}
             >
-              {submitting ? 'Submitting...' : 'Submit Sips'}
+              {submitting ? 'Sparar...' : 'Spara och fortsätt'}
             </button>
           </div>
         ) : (
