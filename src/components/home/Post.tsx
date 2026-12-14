@@ -261,7 +261,7 @@ function Post({ post }: PostProps) {
               </h5>
             </Link>
             {post.winning_score !== null && (
-              <span className={styles.scoreBadge}>{post.winning_score} sips</span>
+              <span className={styles.scoreBadge}>{post.winning_score} Poäng</span>
             )}
           </div>
           <Subtext>
