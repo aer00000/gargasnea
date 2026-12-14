@@ -25,11 +25,11 @@
 
 .title {
   color: white;
-  font-size: 1.85rem;
+  font-size: clamp(1.15rem, 7vw, 1.85rem);
   font-weight: 800;
-  letter-spacing: 0.03em;
   margin: 0 0 1.75rem;
   text-align: center;
+  white-space: nowrap;
 }
 
 .form {
@@ -226,6 +226,7 @@
   color: #cccccc;
   text-align: center;
   font-size: 0.9rem;
+  margin-top: 0.5rem;
 }
 
 .linkButton {

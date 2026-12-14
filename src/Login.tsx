@@ -15,19 +15,6 @@ interface LoginProps {
   onChange: (value: string) => void;
 }
 
-// const bubbligabubblor = [
-//   { id: 1, left: '7%', duration: '6s', delay: '0s' },
-//   { id: 2, left: '20%', duration: '8s', delay: '2s' },
-//   { id: 3, left: '27%', duration: '5.5s', delay: '1s' },
-//   { id: 4, left: '38%', duration: '7.5s', delay: '3.5s' },
-//   { id: 5, left: '50%', duration: '6.7s', delay: '0.5s' },
-//   { id: 6, left: '58%', duration: '8.5s', delay: '2.5s' },
-//   { id: 7, left: '67%', duration: '5.8s', delay: '4s' },
-//   { id: 8, left: '76%', duration: '7.2s', delay: '1.5s' },
-//   { id: 9, left: '83%', duration: '6.2s', delay: '3s' },
-//   { id: 10, left: '92%', duration: '7.8s', delay: '0.67s' }
-// ];
-
 type pages = 'login' | 'signup' | 'password';
 
 // Huvudsida för inloggning / skapa konton
@@ -37,22 +24,6 @@ function Login() {
   return (
     <BackgroundGradient>
       <div className={styles.page}>
-        {/* bubbligabubblor hälsningar ttssa */}
-        {/* <div className={styles.bubbles}>
-          {bubbligabubblor.map((bubble) => (
-            <span
-              key={bubble.id}
-              className={styles.bubble}
-              style={{
-                left: bubble.left,
-                animationDuration: bubble.duration,
-                animationDelay: bubble.delay
-              }}
-            />
-          ))}
-        </div> */}
-
-        {/* Ännu bubbligare bubblor hälsningar neoma */}
         <Bubbles />
 
         <div className={styles.middle}>

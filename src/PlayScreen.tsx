@@ -232,7 +232,7 @@ function PlayScreen({ onClose }: PlayScreenProps) {
 
           {gameMode === 'join' && (
             <div className={styles.centerContainer}>
-              <h1>Join Lobby</h1>
+              <h1 className={styles.lobbyTitle}>Join Lobby</h1>
               <input
                 type="text"
                 maxLength={4}

@@ -5,6 +5,7 @@ import Home from './Home.tsx';
 import LeaderBoard from './LeaderBoard.tsx';
 import Login from './Login.tsx';
 import PlayScreen from './PlayScreen.tsx';
+import PostPage from './PostPage.tsx';
 import ProfilePage from './ProfilePage.tsx';
 
 function App() {
@@ -31,6 +32,14 @@ function App() {
             <ProtectedRoute>
               {' '}
               <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/post/:postId"
+          element={
+            <ProtectedRoute>
+              <PostPage />
             </ProtectedRoute>
           }
         />
