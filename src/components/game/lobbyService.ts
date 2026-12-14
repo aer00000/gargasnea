@@ -16,6 +16,7 @@ interface LobbyResult {
 
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 
+// Generates room code
 function generateRoomCode(): string {
   let code = '';
   for (let i = 0; i < 4; i++) {
@@ -24,7 +25,7 @@ function generateRoomCode(): string {
   }
   return code;
 }
-
+// Creates lobby object from database
 function parseLobby(data: unknown): Lobby | null {
   if (typeof data !== 'object' || data === null) {
     return null;
@@ -59,6 +60,7 @@ function parseLobby(data: unknown): Lobby | null {
   };
 }
 
+// Creates lobby in database and adds host as player
 export async function createLobby(): Promise<LobbyResult> {
   const {
     data: { user }
@@ -69,7 +71,6 @@ export async function createLobby(): Promise<LobbyResult> {
   }
 
   let createdLobby: Lobby | null = null;
-
   for (let attempt = 0; attempt < 3; attempt++) {
     const code = generateRoomCode();
     const { data, error } = await supabase
@@ -93,7 +94,7 @@ export async function createLobby(): Promise<LobbyResult> {
   if (!createdLobby) {
     return { lobby: null, error: 'Could not create a room. Please try again.' };
   }
-
+  // Add host as player in lobby_players table
   const { error: playerError } = await supabase.from('lobby_players').insert({
     lobby_id: createdLobby.id,
     user_id: user.id
@@ -105,7 +106,7 @@ export async function createLobby(): Promise<LobbyResult> {
 
   return { lobby: createdLobby, error: null };
 }
-
+// Join lobby function, adds user to lobby if it exists
 export async function joinLobby(rawCode: string): Promise<LobbyResult> {
   const normalizedCode = rawCode.trim().toUpperCase();
 
@@ -140,7 +141,7 @@ export async function joinLobby(rawCode: string): Promise<LobbyResult> {
   if (lobby.status === 'finished') {
     return { lobby: null, error: 'This game has already finished.' };
   }
-
+  // Checks if the game is already playing and only lets existing players join, otherwise returns an error
   if (lobby.status === 'playing') {
     const { data: existingPlayer } = await supabase
       .from('lobby_players')
@@ -155,7 +156,7 @@ export async function joinLobby(rawCode: string): Promise<LobbyResult> {
 
     return { lobby, error: null };
   }
-
+  // Adds the user to the lobby_players table if the game is still in lobby
   const { error: joinError } = await supabase
     .from('lobby_players')
     .upsert({ lobby_id: lobby.id, user_id: user.id }, { onConflict: 'lobby_id,user_id' });

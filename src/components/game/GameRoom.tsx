@@ -27,6 +27,7 @@ interface ScoreRow {
   user_id: string;
   sips: number;
 }
+// Keeps track of the scores for the current round
 interface RoundScoresState {
   roundId: string | null;
   items: ScoreRow[];
@@ -39,7 +40,7 @@ interface GameRoomProps {
   currentUserId: string;
   onExit: () => void;
 }
-
+// Parses the players from the database
 function parsePlayers(data: unknown): PlayerRow[] {
   if (!Array.isArray(data)) {
     return [];
@@ -68,7 +69,7 @@ function parsePlayers(data: unknown): PlayerRow[] {
   }
   return list;
 }
-
+// Parses and validates round data from the database
 function parseRounds(data: unknown): RoundRow[] {
   if (!Array.isArray(data)) {
     return [];
@@ -123,7 +124,7 @@ function parseRounds(data: unknown): RoundRow[] {
   }
   return list;
 }
-
+// Parses and validates score data from the database
 function parseScores(data: unknown): ScoreRow[] {
   if (!Array.isArray(data)) {
     return [];
@@ -140,7 +141,7 @@ function parseScores(data: unknown): ScoreRow[] {
   }
   return list;
 }
-
+// Handles the game logic and keeps track of game state
 function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps) {
   const [lobby, setLobby] = useState<Lobby>(initialLobby);
   const [countdown, setCountdown] = useState(3);
@@ -150,7 +151,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
     roundId: null,
     items: []
   });
-
+  
   const [sipInput, setSipInput] = useState(3);
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -159,6 +160,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
   const [posted, setPosted] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
+  // Only one winner per round
   const resolvingRoundRef = useRef<string | null>(null);
   const isHost = lobby.host_id === currentUserId;
   const currentRound = rounds.at(lobby.current_round_index) ?? null;
@@ -312,7 +314,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
     };
   }, [currentRoundId]);
 
-  // Host automatically picks the bar winner once every player has submitted
+  // After all players submit round winner gets announced and phase changes to photo
   useEffect(() => {
     if (
       !isHost ||
@@ -334,7 +336,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
       if (!picked) {
         return;
       }
-
+      // round updates to photo phase
       await supabase
         .from('lobby_rounds')
         .update({ winner_id: picked.user_id, phase: 'photo' })
@@ -351,7 +353,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
     const found = players.find((p) => p.user_id === userId);
     return found ? found.username : 'Player';
   }
-
+  // Player input
   async function handleSubmitSips() {
     if (!currentRound) {
       return;
@@ -374,7 +376,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
       return;
     }
 
-    // Recalculate this player's own total_sips across all rounds in this lobby
+    // Accumulate all total sips for the entire game
     const roundIds = rounds.map((r) => r.id);
     const { data: myScores } = await supabase
       .from('round_scores')
@@ -403,7 +405,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
     setSipInput(3);
     setSubmitting(false);
   }
-
+  // uploads photo to storage and updates the round with the photo url
   async function handlePhotoUpload(file: File) {
     if (!currentRound) {
       return;
@@ -439,7 +441,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
       setErrorMsg(updateError.message);
     }
   }
-
+  // Skip photo, round moves on
   async function handleSkipPhoto() {
     if (!currentRound) {
       return;
@@ -449,7 +451,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
       .update({ phase: 'completed' })
       .eq('id', currentRound.id);
   }
-
+  // Checks if this round was last round, moves on or game over
   async function handleNextOrFinish() {
     const nextIndex = lobby.current_round_index + 1;
 
@@ -461,7 +463,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
       return;
     }
 
-    // Final bar done: pick lowest total_sips (random on tie)
+    // Final bar done, pick lowest total_sips as winner and finish game
     const minTotal = Math.min(...players.map((p) => p.total_sips));
     const tied = players.filter((p) => p.total_sips === minTotal);
     const overallWinner = tied.at(Math.floor(Math.random() * tied.length));
@@ -474,7 +476,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
       })
       .eq('id', lobby.id);
   }
-
+  // posts game to feed
   async function handlePostRecap() {
     setErrorMsg('');
     setPosting(true);
@@ -505,7 +507,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
     onExit();
   }
 
-  // 1. Countdown view
+  // Countdown view
   if (countdown > 0) {
     return (
       <div className={styles.countdownCard}>
@@ -515,7 +517,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
     );
   }
 
-  // 2. End-of-game recap view
+  // End of game recap view
   if (lobby.status === 'finished') {
     const sortedPlayers = [...players].sort((a, b) => a.total_sips - b.total_sips);
     const photos = rounds
@@ -595,7 +597,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
   const myScore = scores.find((s) => s.user_id === currentUserId);
   const isBarWinner = currentRound.winner_id === currentUserId;
   const isLastRound = lobby.current_round_index + 1 >= rounds.length;
-
+  // Main game view
   return (
     <div className={styles.card}>
       <div className={styles.topRow}>
@@ -611,7 +613,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
         <p className={styles.challengeTitle}>{currentRound.challenge_title}</p>
         <p className={styles.challengeDesc}>{currentRound.challenge_description}</p>
       </div>
-
+      
       {currentRound.phase === 'drinking' &&
         (!myScore ? (
           <div className={styles.sipSection}>

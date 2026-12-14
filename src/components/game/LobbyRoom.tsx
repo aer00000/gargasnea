@@ -5,6 +5,7 @@ import ProfilePicture from '../ProfilePicture';
 import styles from './LobbyRoom.module.css';
 import type { Lobby } from './lobbyService';
 
+// Drink types for the game
 const DRINK_TYPES = ['beer', 'cider', 'wine', 'shot', 'cocktail'];
 
 interface LobbyPlayer {
@@ -20,6 +21,7 @@ interface LobbyRoomProps {
   onLeave: () => void;
 }
 
+// Used for shuffling different arrays
 function shuffle<T>(items: T[]): T[] {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
@@ -33,7 +35,7 @@ function shuffle<T>(items: T[]): T[] {
   }
   return copy;
 }
-
+// Validates the players from the db and returns an array of LobbyPlayer objects
 function parsePlayers(data: unknown): LobbyPlayer[] {
   if (!Array.isArray(data)) {
     return [];
@@ -67,7 +69,7 @@ function parsePlayers(data: unknown): LobbyPlayer[] {
 
   return players;
 }
-
+// Displays lobby information and allows the host to start the game
 function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProps) {
   const [players, setPlayers] = useState<LobbyPlayer[]>([]);
   const [roundCount, setRoundCount] = useState(3);
@@ -75,7 +77,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
   const [errorMsg, setErrorMsg] = useState('');
 
   const isHost = lobby.host_id === currentUserId;
-
+  // Fetches players and make them listen for live changes in multiple tables
   useEffect(() => {
     let isCurrent = true;
 
@@ -99,7 +101,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
     }
 
     void fetchPlayers();
-
+    // Makes the players listen to tables in real time
     const channel = supabase
       .channel(`lobby-room-${lobby.id}`)
       .on(
@@ -123,6 +125,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
           filter: `id=eq.${lobby.id}`
         },
         (payload) => {
+          // Sends all players to the game screen when the host starts the game
           const updated = payload.new as Partial<Lobby>;
           if (updated.status === 'playing') {
             onGameStart({
@@ -141,6 +144,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
     };
   }, [lobby, onGameStart]);
 
+  // Randomizes bars drinks and challenges for the round
   async function handleStartGame() {
     setErrorMsg('');
     setStarting(true);
@@ -170,6 +174,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
     const shuffledDrinks = shuffle(DRINK_TYPES);
     const totalRounds = Math.min(roundCount, shuffledBars.length);
 
+    // Prepares all rounds to be inserted into lobby_rounds
     const roundsToInsert = [];
     for (let i = 0; i < totalRounds; i++) {
       const barId = shuffledBars[i];
@@ -195,7 +200,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
       setErrorMsg(roundsError.message);
       return;
     }
-
+    // Updates lobby to "playing"
     const { error: updateError } = await supabase
       .from('lobbies')
       .update({ status: 'playing', current_round_index: 0 })
@@ -211,6 +216,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
     onGameStart({ ...lobby, status: 'playing', current_round_index: 0 });
   }
 
+  // Removes player and quits to menu
   async function handleLeave() {
     await supabase
       .from('lobby_players')
