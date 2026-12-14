@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import BackgroundGradient from './components/BackgroundGradient';
@@ -80,7 +80,8 @@ function LoginPage({ onNavigate }: PageProps) {
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
-  async function handleLogin() {
+  async function handleLogin(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
     setErrorMsg('');
 
     if (!email || !password) {
@@ -105,38 +106,43 @@ function LoginPage({ onNavigate }: PageProps) {
 
   return (
     <>
-      <TextField
-        inputLabel={'Email'}
-
-        placeholderText={' gargasnea@gmail.com'}
-
-        type="email"
-
-        value={email}
-
-        onChange={setEmail}
-      />
-      <TextField
-        inputLabel={'Lösenord'}
-
-        placeholderText={' ******'}
-
-        type="password"
-
-        value={password}
-
-        onChange={setPassword}
-      />
-
-      {errorMsg && <p className={styles.errorText}>{errorMsg}</p>}
-
-      <Buttons
-        textLabel={loading ? 'Loggar in...' : 'Logga in'}
-        onClick={() => {
-          void handleLogin();
+      <form
+        className={styles.form}
+        onSubmit={(e) => {
+          void handleLogin(e);
         }}
-        disabled={loading}
-      />
+      >
+        <TextField
+          inputLabel={'Email'}
+
+          placeholderText={' gargasnea@gmail.com'}
+
+          type="email"
+
+          value={email}
+
+          onChange={setEmail}
+        />
+        <TextField
+          inputLabel={'Lösenord'}
+
+          placeholderText={' ******'}
+
+          type="password"
+
+          value={password}
+
+          onChange={setPassword}
+        />
+
+        {errorMsg && <p className={styles.errorText}>{errorMsg}</p>}
+
+        <Buttons
+          type="submit"
+          textLabel={loading ? 'Loggar in...' : 'Logga in'}
+          disabled={loading}
+        />
+      </form>
 
       <p className={styles.signuptext}>
         Inget konto? skapa ett{' '}
@@ -314,15 +320,17 @@ function TextField({
 // Övriga knappar
 function Buttons({
   textLabel,
+  type = 'button',
   onClick,
   disabled = false
 }: {
   textLabel: string;
+  type?: 'button' | 'submit';
   onClick?: () => void;
   disabled?: boolean;
 }) {
   return (
-    <button className={styles.button} onClick={onClick} disabled={disabled}>
+    <button type={type} className={styles.button} onClick={onClick} disabled={disabled}>
       {textLabel}
     </button>
   );
