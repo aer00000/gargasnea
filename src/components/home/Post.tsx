@@ -198,7 +198,7 @@ function Post({ post }: PostProps) {
         setCopyNotificationId(null);
       }, 3000);
     } catch (error) {
-      console.error('Could not copy link:', error);
+      console.error('Kunde inte kopiera länk:', error);
     }
   }
 

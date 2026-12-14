@@ -13,7 +13,6 @@
 
 .gameContainer {
   position: absolute;
-  /* top: 50%; */
   left: 50%;
 
   width: 70%;
@@ -22,8 +21,6 @@
   padding-bottom: 5vh;
   padding-left: 5vw;
   padding-right: 5vw;
-  /* height: 100vh; */
-  /* overflow: hidden; */
   transform: translate(-50%, -50%);
   display: flex;
   justify-content: center;
@@ -54,7 +51,6 @@
 .beer {
   width: 100%;
   height: 120vh;
-  /* background: linear-gradient(to top, #f5b82c, #bf6a02); */
 }
 
 .foam {
@@ -64,25 +60,13 @@
   transform-origin: bottom center;
   animation: moveFoam 3.5s ease-out forwards;
   z-index: 2;
-  /* position: absolute;
-    top: -5%;
-    left: -10%;
-    width: 150%;
-    max-width: none;
-    display: block;
-    transform-origin: top center;
-    animation: moveFoam 3.5s ease-out forwards; */
 }
 
 .buttonContainer {
-  /* position: absolute center; */
   position: float;
   z-index: 10;
-  /* background-color: #232221; */
   width: 50vh;
   height: 30vh;
-  /* box-shadow: 5px 5px 5px black;
-    border-radius: 1vw; */
   font-family: 'Inter', system-ui, sans-serif;
   font-weight: 800;
   letter-spacing: 0.35rem;
@@ -116,7 +100,7 @@
   font-family: 'Inter', system-ui, sans-serif;
   font-weight: 800;
   letter-spacing: 0.35rem;
-  color: #f5b82c; /*change this */
+  color: #f5b82c;
 }
 .lobbyButton:active {
   animation: clickColor 0.2s forwards;
@@ -131,8 +115,6 @@
 
 .backButton {
   position: absolute;
-  /* height: fit-content;
-  width: fit-content; */
   left: 1vh;
   top: 1vh;
   font-size: 5vh;

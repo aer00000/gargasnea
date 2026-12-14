@@ -58,7 +58,7 @@ function PlayScreen({ onClose }: PlayScreenProps) {
     setLoading(false);
 
     if (error || !lobby) {
-      setErrorMsg(error ?? 'Could not create room.');
+      setErrorMsg(error ?? 'Kunde inte skapa rum.');
       return;
     }
 
@@ -80,7 +80,7 @@ function PlayScreen({ onClose }: PlayScreenProps) {
     setLoading(false);
 
     if (error || !lobby) {
-      setErrorMsg(error ?? 'Could not join room.');
+      setErrorMsg(error ?? 'Kunde inte gå med i rum.');
       return;
     }
 
@@ -128,7 +128,7 @@ function PlayScreen({ onClose }: PlayScreenProps) {
         <button
           type="button"
           className={styles.closeButton}
-          aria-label="Close"
+          aria-label="Stäng"
           onClick={onClose}
         >
           <MdClose />
@@ -154,7 +154,7 @@ function PlayScreen({ onClose }: PlayScreenProps) {
             void hostGame();
           }}
         >
-          Host Game
+          Starta ett Rum
         </button>
         <button
           type="button"
@@ -162,7 +162,7 @@ function PlayScreen({ onClose }: PlayScreenProps) {
           disabled={loading}
           onClick={joinGame}
         >
-          Join Lobby
+          Gå med i Rum
         </button>
       </div>
 
@@ -217,7 +217,7 @@ function PlayScreen({ onClose }: PlayScreenProps) {
             className={styles.backButton}
             onClick={backToMenu}
             disabled={isReturning}
-            aria-label="Back to menu"
+            aria-label="Tillbaka till meny"
           >
             <IoMdArrowRoundBack />
           </button>
@@ -238,8 +238,8 @@ function PlayScreen({ onClose }: PlayScreenProps) {
                 maxLength={4}
                 value={joinCode}
                 className={styles.lobbyCodeInput}
-                placeholder="CODE"
-                aria-label="4-letter room code"
+                placeholder="KOD"
+                aria-label="Rumskod"
                 onChange={(e) => {
                   setJoinCode(e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase());
                 }}
@@ -257,7 +257,7 @@ function PlayScreen({ onClose }: PlayScreenProps) {
                   void handleJoinSubmit();
                 }}
               >
-                {loading ? 'Joining...' : 'Join'}
+                {loading ? 'Går med...' : 'Gå med'}
               </button>
               {errorMsg && <p className={styles.errorText}>{errorMsg}</p>}
             </div>

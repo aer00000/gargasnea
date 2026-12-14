@@ -72,7 +72,7 @@ export default function SettingsModal({
           <div className={styles.infoRow}>
             <span className={styles.rowLabel}>
               <MdOutlineInfo className={styles.icon} />
-              Jag älskar öl
+              Pubgolf App
             </span>
           </div>
           <p className={styles.version}>Gargasnea v1.0 • Campus Norrköping 🍻</p>

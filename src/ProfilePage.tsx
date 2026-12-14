@@ -435,7 +435,7 @@ export function ProfilePage() {
     <button
       type="button"
       className={topNavStyles.iconButton}
-      aria-label="Go back"
+      aria-label="Gå tillbaka"
       onClick={() => {
         void navigate(-1);
       }}
@@ -448,7 +448,7 @@ export function ProfilePage() {
     <button
       type="button"
       className={topNavStyles.iconButton}
-      aria-label="Settings"
+      aria-label="Inställningar"
       onClick={() => {
         setIsSettingsOpen(true);
       }}
@@ -487,7 +487,7 @@ export function ProfilePage() {
                   className={styles.btnSecondary}
                   onClick={openEditScreen}
                 >
-                  Edit profile
+                  Redigera profil
                 </button>
               ) : (
                 <button
@@ -498,7 +498,7 @@ export function ProfilePage() {
                   }}
                   disabled={followLoading}
                 >
-                  {isFollowing ? 'Unfollow' : 'Follow'}
+                  {isFollowing ? 'Sluta följa' : 'Följ'}
                 </button>
               )}
             </div>
@@ -506,15 +506,15 @@ export function ProfilePage() {
             <ul className={styles.stats}>
               <li>
                 <strong>{userData?.times_won ?? 0}</strong>
-                <span>Wins</span>
+                <span>Vinster</span>
               </li>
               <li>
                 <strong>{followersCount}</strong>
-                <span>Followers</span>
+                <span>Följare</span>
               </li>
               <li>
                 <strong>{followingCount}</strong>
-                <span>Following</span>
+                <span>Följer</span>
               </li>
             </ul>
 

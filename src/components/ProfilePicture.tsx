@@ -55,7 +55,7 @@ function ProfilePicture({ size, user_id, linkToProfile = false }: ProfilePicture
       width={size}
       height={size}
       src={imgSrc}
-      alt="Profile picture"
+      alt="Profilbild"
       onError={(e) => {
         e.currentTarget.onerror = null;
         e.currentTarget.src = placeholderImg;
@@ -65,7 +65,7 @@ function ProfilePicture({ size, user_id, linkToProfile = false }: ProfilePicture
 
   if (linkToProfile && user_id) {
     return (
-      <Link to={`/profile/${user_id}`} aria-label="View profile">
+      <Link to={`/profile/${user_id}`} aria-label="Visa profil">
         {image}
       </Link>
     );

@@ -84,7 +84,7 @@ export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardP
     tableRows = (
       <tr>
         <td colSpan={3} className={styles.empty}>
-          Loading...
+          Laddar...
         </td>
       </tr>
     );
@@ -93,7 +93,7 @@ export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardP
     tableRows = (
       <tr>
         <td colSpan={3} className={styles.empty}>
-          No players to show yet.
+          Inga spelare att visa ännu.
         </td>
       </tr>
     );
@@ -121,13 +121,13 @@ export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardP
     <NavbarWrapper>
       <main className={styles.page}>
         <header className={styles.header}>
-          <h1>Leaderboard</h1>
+          <h1>Topplista</h1>
         </header>
 
         {/* Error grajer */}
         {loadError && (
           <p role="alert" className={styles.error}>
-            Could not load the leaderboard.
+            Det gick inte att ladda topplistan.
           </p>
         )}
 

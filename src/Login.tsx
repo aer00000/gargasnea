@@ -167,7 +167,7 @@ function SignupPage({ onNavigate }: PageProps) {
 
     setLoading(true);
 
-    // Skapar ettkonto i supabase auth
+    // Skapar ett konto i supabase auth
     const { data, error: authError } = await supabase.auth.signUp({
       email: email.trim(),
       password,

@@ -16,7 +16,7 @@ function BotNav() {
     audioRef.current.volume = 0.1;
     audioRef.current.currentTime = 0;
     void audioRef.current.play().catch((err: unknown) => {
-      console.error('Could not play sound:', err);
+      console.error('Kunde inte spela ljud:', err);
     });
     setIsPlayOpen(true);
   }
@@ -38,10 +38,10 @@ function BotNav() {
         <button
           type="button"
           className={styles.playButton}
-          aria-label="Play"
+          aria-label="Spela"
           onClick={handleOpenPlay}
         >
-          <img width={100} height={100} src={playButtonImg} alt="Play" />
+          <img width={100} height={100} src={playButtonImg} alt="Spela" />
         </button>
         <NavLink className={styles.button} to="/leaderboard">
           <MdOutlineAutoGraph />
