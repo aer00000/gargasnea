@@ -21,6 +21,7 @@ function Feed() {
           user_id,
           timestamp,
           description,
+          lobby_id,
           image_urls,
           route,
           winning_score,
@@ -31,7 +32,7 @@ function Feed() {
       `
         )
         .order('timestamp', { ascending: false })
-        .returns<PostData[]>();
+        .overrideTypes<PostData[]>();
 
       if (!isCurrent) {
         return;

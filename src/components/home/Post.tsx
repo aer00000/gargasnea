@@ -22,6 +22,7 @@ export interface PostData {
   user_id: string;
   timestamp: string | number;
   description: string;
+  lobby_id: string;
   image_urls: string[] | null;
   route: string | null;
   winning_score: number | null;
@@ -37,6 +38,7 @@ function Post({ post }: PostProps) {
   const [isLiked, setIsLiked] = useState<boolean>(false);
   const [commentCount, setCommentCount] = useState<number>(0);
   const [showComments, setShowComments] = useState(false);
+  const [playerCount, setPlayerCount] = useState<number>(0);
 
   //Karusell
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -106,6 +108,28 @@ function Post({ post }: PostProps) {
 
     void fetchCommentCount();
   }, [post.id]);
+
+  useEffect(() => {
+    async function fetchPlayerCount() {
+      if (!post.lobby_id) {
+        return;
+      }
+
+      const { count, error } = await supabase
+        .from('lobby_players')
+        .select('user_id', { count: 'exact', head: true })
+        .eq('lobby_id', post.lobby_id);
+
+      if (error) {
+        console.error(error);
+        return;
+      }
+
+      setPlayerCount(count ?? 1);
+    }
+
+    void fetchPlayerCount();
+  }, [post.lobby_id]);
 
   async function handleLike() {
     const {
@@ -189,11 +213,13 @@ function Post({ post }: PostProps) {
 
       <div className={styles.postHeaderContainer}>
         <ProfilePicture size={50} user_id={post.user_id} linkToProfile />
-
         <div className={styles.postNameContainer}>
           <div className={styles.headerTopRow}>
             <Link to={profilePath} className={styles.authorLink}>
-              <h5>{authorName}</h5>
+              <h5>
+                {authorName}
+                {playerCount <= 1 ? null : <b> +{playerCount - 1}</b>}
+              </h5>
             </Link>
             {post.winning_score !== null && (
               <span className={styles.scoreBadge}>{post.winning_score} sips</span>
