@@ -152,7 +152,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
     items: []
   });
   
-  const [sipInput, setSipInput] = useState(3);
+  const [sipInput, setSipInput] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [caption, setCaption] = useState('');
@@ -402,7 +402,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
       .eq('round_id', currentRound.id);
 
     setScoresState({ roundId: currentRound.id, items: parseScores(updatedScores) });
-    setSipInput(3);
+    setSipInput(0);
     setSubmitting(false);
   }
   // uploads photo to storage and updates the round with the photo url
@@ -622,7 +622,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
               <button
                 type="button"
                 className={styles.stepBtn}
-                onClick={() => setSipInput((prev) => Math.max(1, prev - 1))}
+                onClick={() => setSipInput((prev) => prev - 1)}
               >
                 -
               </button>
