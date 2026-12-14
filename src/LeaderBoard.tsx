@@ -137,8 +137,8 @@ export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardP
               <tr>
                 {/* Kolumninfo */}
                 <th scope="col">#</th>
-                <th scope="col">Player</th>
-                <th scope="col">Wins</th>
+                <th scope="col">Spelare</th>
+                <th scope="col">Vinster</th>
               </tr>
             </thead>
             <tbody>{tableRows}</tbody>
