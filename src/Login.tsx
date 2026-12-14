@@ -10,6 +10,7 @@ interface LoginProps {
   inputLabel: string;
   placeholderText: string;
   type?: string;
+  autoComplete?: string;
   value?: string;
   onChange: (value: string) => void;
 }
@@ -237,19 +238,22 @@ function SignupPage({ onNavigate }: PageProps) {
     <>
       <TextField
         inputLabel={'Användarnamn'}
-        placeholderText={' Användarnamn '}
+        placeholderText={'Användarnamn '}
+        autoComplete="username"
         value={username}
         onChange={setUsername}
       />
       <TextField
         inputLabel={'Email'}
-        placeholderText={' gargasnea@gmail.com'}
+        placeholderText={'gargasnea@gmail.com'}
+        autoComplete="email"
         value={email}
         onChange={setEmail}
       />
       <TextField
         inputLabel={'Lösenord'}
-        placeholderText={' ******'}
+        autoComplete="password"
+        placeholderText={'Minst 6 tecken'}
         type="password"
         value={password}
         onChange={setPassword}
@@ -303,6 +307,7 @@ function TextField({
   inputLabel,
   placeholderText,
   type = 'text',
+  autoComplete,
   value,
   onChange
 }: LoginProps) {
@@ -312,6 +317,7 @@ function TextField({
       <input
         className={styles.input}
         type={type}
+        autoComplete={autoComplete}
         placeholder={placeholderText}
         value={value}
         onChange={(e) => onChange(e.target.value)}
