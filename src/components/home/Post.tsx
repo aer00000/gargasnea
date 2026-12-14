@@ -11,7 +11,6 @@ import Subtext from '../Subtext';
 import styles from './Post.module.css';
 
 interface AuthorData {
-  id: string;
   username: string;
   avatar_url: string | null;
 }
@@ -21,7 +20,7 @@ export interface PostData {
   user_id: string;
   timestamp: string | number;
   description: string;
-  lobby_id: string;
+  lobby_id: string | null;
   image_urls: string[] | null;
   route: string | null;
   winning_score: number | null;
@@ -224,7 +223,12 @@ function Post({ post }: PostProps) {
               <span className={styles.scoreBadge}>{post.winning_score} sips</span>
             )}
           </div>
-          <Subtext>{new Date(post.timestamp).toLocaleString('sv-SE')}</Subtext>
+          <Subtext>
+            {new Date(post.timestamp).toLocaleString('sv-SE', {
+              dateStyle: 'short',
+              timeStyle: 'short'
+            })}
+          </Subtext>
         </div>
       </div>
 
@@ -232,13 +236,13 @@ function Post({ post }: PostProps) {
         className={styles.imageContainer}
         onTouchStart={(e) => {
           const touch = e.touches.item(0);
-          if (e.touches.length > 0) {
+          if (touch) {
             handleTouchStart(touch.clientX);
           }
         }}
         onTouchEnd={(e) => {
           const touch = e.changedTouches.item(0);
-          if (e.changedTouches.length > 0) {
+          if (touch) {
             handleTouchEnd(touch.clientX);
           }
         }}
