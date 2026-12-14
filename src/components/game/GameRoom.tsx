@@ -537,7 +537,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
               <span>
                 #{index + 1} {player.username}
               </span>
-              <strong>{player.total_sips} sips</strong>
+              <strong>{player.total_sips} Poäng</strong>
             </li>
           ))}
         </ul>
@@ -560,7 +560,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
             <textarea
               className={styles.captionInput}
               rows={2}
-              placeholder="Write a caption for the night..."
+              placeholder="Skriv något kul om kvällen..."
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
             />
@@ -572,7 +572,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
                 void handlePostRecap();
               }}
             >
-              {posting ? 'Posting...' : 'Post to Feed'}
+              {posting ? 'Publicerar...' : 'Publicera rundan!'}
             </button>
           </div>
         ) : (
@@ -617,7 +617,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
       {currentRound.phase === 'drinking' &&
         (!myScore ? (
           <div className={styles.sipSection}>
-            <p className={styles.label}>How many sips?</p>
+            <p className={styles.label}>Hur mycket poäng?</p>
             <div className={styles.stepper}>
               <button
                 type="button"
@@ -648,7 +648,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
           </div>
         ) : (
           <p className={styles.statusText}>
-            Submitted {myScore.sips} sips! Waiting for others ({scores.length}/
+            Skickade in {myScore.sips} poäng! Väntar på de andra ({scores.length}/
             {players.length})...
           </p>
         ))}
@@ -656,14 +656,14 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
       {currentRound.phase === 'photo' && (
         <div className={styles.photoSection}>
           <p className={styles.winnerText}>
-            {getUsername(currentRound.winner_id)} won this bar!
+            {getUsername(currentRound.winner_id)} vann detta hål!
           </p>
 
           {isBarWinner ? (
             <>
               <label className={styles.cameraBtn}>
                 <MdCameraAlt />
-                <span>{uploading ? 'Uploading...' : 'Take Photo'}</span>
+                <span>{uploading ? 'Laddar upp...' : 'Ta en bild!'}</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -686,12 +686,12 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
                   void handleSkipPhoto();
                 }}
               >
-                Skip Photo
+                Skippa bilden
               </button>
             </>
           ) : (
             <p className={styles.statusText}>
-              Waiting for {getUsername(currentRound.winner_id)} to snap a photo...
+              Väntar på {getUsername(currentRound.winner_id)} att ta en bild...
             </p>
           )}
         </div>
@@ -715,7 +715,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
                 void handleNextOrFinish();
               }}
             >
-              {isLastRound ? 'Finish Game' : 'Next Bar'}
+              {isLastRound ? 'Avsluta spel' : 'Nästa bar'}
             </button>
           ) : (
             <p className={styles.statusText}>Waiting for host to continue...</p>
