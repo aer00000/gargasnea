@@ -82,7 +82,6 @@ function LoginPage({ onNavigate }: PageProps) {
   const [loading, setLoading] = useState(false);
 
   async function handleLogin() {
-
     setErrorMsg('');
 
     if (!email || !password) {
@@ -118,7 +117,7 @@ function LoginPage({ onNavigate }: PageProps) {
           inputLabel={'Email'}
 
           placeholderText={' gargasnea@gmail.com'}
-
+          autoComplete="email"
           type="email"
 
           value={email}
@@ -127,10 +126,10 @@ function LoginPage({ onNavigate }: PageProps) {
         />
         <TextField
           inputLabel={'Lösenord'}
-
+          autoComplete="password"
           placeholderText={' ******'}
 
-          type="password"
+          type="current-password"
 
           value={password}
 
@@ -146,25 +145,23 @@ function LoginPage({ onNavigate }: PageProps) {
         />
       </form>
 
-      <p className={styles.signuptext}>
-        Inget konto? skapa ett{' '}
-        <span
-          onClick={() => onNavigate('signup')}
-          style={{ textDecoration: 'underline', cursor: 'pointer' }}
-        >
-          här
-        </span>
-      </p>
-
-      <p className={styles.signuptext}>
-        Glömt lösenordet? Klicka{' '}
-        <span
+      <div className={styles.linksGroup}>
+        <button
+          type="button"
+          className={styles.linkButton}
           onClick={() => onNavigate('password')}
-          style={{ textDecoration: 'underline', cursor: 'pointer' }}
         >
-          här
-        </span>
-      </p>
+          Glömt lösenordet?
+        </button>
+      </div>
+
+      <div className={styles.divider}>Inget konto än?</div>
+
+      <Buttons
+        variant="secondary"
+        textLabel="Skapa konto"
+        onClick={() => onNavigate('signup')}
+      />
     </>
   );
 }
@@ -236,58 +233,62 @@ function SignupPage({ onNavigate }: PageProps) {
 
   return (
     <>
-      <TextField
-        inputLabel={'Användarnamn'}
-        placeholderText={'Användarnamn '}
-        autoComplete="username"
-        value={username}
-        onChange={setUsername}
-      />
-      <TextField
-        inputLabel={'Email'}
-        placeholderText={'gargasnea@gmail.com'}
-        autoComplete="email"
-        value={email}
-        onChange={setEmail}
-      />
-      <TextField
-        inputLabel={'Lösenord'}
-        autoComplete="password"
-        placeholderText={'Minst 6 tecken'}
-        type="password"
-        value={password}
-        onChange={setPassword}
-      />
-
-      <label className={styles.checkboxLabel}>
-        <input
-          type="checkbox"
-          className={styles.checkbox}
-          checked={acceptedTos}
-          onChange={(e) => setAcceptedTos(e.target.checked)}
-        />
-        LÄS TOS(det finns ingen)
-      </label>
-
-      {errorMsg && <p className={styles.errorText}>{errorMsg}</p>}
-
-      <Buttons
-        textLabel={loading ? 'Skapar konto...' : 'Skapa konto'}
-        onClick={() => {
+      <form
+        className={styles.form}
+        onSubmit={(e) => {
+          e.preventDefault();
           void handleSignup();
         }}
-        disabled={loading}
-      />
+      >
+        <TextField
+          inputLabel={'Användarnamn'}
+          placeholderText={'Användarnamn '}
+          autoComplete="username"
+          value={username}
+          onChange={setUsername}
+        />
+        <TextField
+          inputLabel={'Email'}
+          placeholderText={'gargasnea@gmail.com'}
+          autoComplete="email"
+          value={email}
+          onChange={setEmail}
+        />
+        <TextField
+          inputLabel={'Lösenord'}
+          autoComplete="password"
+          placeholderText={'Minst 6 tecken'}
+          type="new-password"
+          value={password}
+          onChange={setPassword}
+        />
 
-      <p className={styles.signuptext}>
-        Har du redan ett konto? Klicka{' '}
-        <span
-          onClick={() => onNavigate('login')}
-          style={{ textDecoration: 'underline', cursor: 'pointer' }}
-        >
-          här
-        </span>
-      </p>
+        <label className={styles.checkboxLabel}>
+          <input
+            type="checkbox"
+            className={styles.checkbox}
+            checked={acceptedTos}
+            onChange={(e) => setAcceptedTos(e.target.checked)}
+          />
+          LÄS TOS(det finns ingen)
+        </label>
+
+        {errorMsg && <p className={styles.errorText}>{errorMsg}</p>}
+
+        <Buttons
+          type="submit"
+          textLabel={loading ? 'Skapar konto...' : 'Skapa konto'}
+          disabled={loading}
+        />
+      </form>
+
+      <div className={styles.divider}>Har du redan ett konto?</div>
+
+      <Buttons
+        variant="secondary"
+        textLabel="Logga in"
+        onClick={() => onNavigate('login')}
+      />
     </>
   );
 }
@@ -330,16 +331,23 @@ function TextField({
 function Buttons({
   textLabel,
   type = 'button',
+  variant = 'primary',
   onClick,
   disabled = false
 }: {
   textLabel: string;
   type?: 'button' | 'submit';
+  variant?: 'primary' | 'secondary';
   onClick?: () => void;
   disabled?: boolean;
 }) {
   return (
-    <button type={type} className={styles.button} onClick={onClick} disabled={disabled}>
+    <button
+      type={type}
+      className={variant === 'secondary' ? styles.secondaryButton : styles.button}
+      onClick={onClick}
+      disabled={disabled}
+    >
       {textLabel}
     </button>
   );
