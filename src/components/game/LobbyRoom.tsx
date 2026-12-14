@@ -7,9 +7,9 @@ import type { Lobby } from './lobbyService';
 
 // Drink types for the game
 const DRINK_TYPES = [
-  'beer / par: 3',
+  'öl / par: 3',
   'cider / par: 3',
-  'wine / par: 4',
+  'vin / par: 4',
   'shot / par: 1',
   'cocktail / par: 4'
 ];
@@ -99,7 +99,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
       }
 
       if (error) {
-        console.error('Failed to load lobby players:', error.message);
+        console.error('Misslyckades att ladda rumsspelare:', error.message);
         return;
       }
 
@@ -162,7 +162,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
 
     if (barsRes.error || challengesRes.error) {
       setStarting(false);
-      setErrorMsg('Could not load bars or challenges.');
+      setErrorMsg('Kunde inte ladda barer eller utmaningar.');
       return;
     }
 
@@ -171,7 +171,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
 
     if (barIds.length === 0 || challengeIds.length === 0) {
       setStarting(false);
-      setErrorMsg('Add at least one bar and challenge in Supabase first.');
+      setErrorMsg('Lägg till minst en bar och utmaning i Supabase först.');
       return;
     }
 
@@ -185,7 +185,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
     for (let i = 0; i < totalRounds; i++) {
       const barId = shuffledBars[i];
       const challengeId = shuffledChallenges[i % shuffledChallenges.length];
-      const drinkType = shuffledDrinks.at(i % shuffledDrinks.length) ?? 'beer';
+      const drinkType = shuffledDrinks.at(i % shuffledDrinks.length) ?? 'öl';
       if (barId && challengeId) {
         roundsToInsert.push({
           lobby_id: lobby.id,
@@ -234,11 +234,11 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
 
   return (
     <div className={styles.card}>
-      <p className={styles.label}>Room Code</p>
+      <p className={styles.label}>Rumskod</p>
       <h1 className={styles.code}>{lobby.code}</h1>
 
       <div className={styles.playerSection}>
-        <p className={styles.sectionTitle}>Players ({players.length})</p>
+        <p className={styles.sectionTitle}>Spelare ({players.length})</p>
         <ul className={styles.playerList}>
           {players.map((player) => (
             <li key={player.user_id} className={styles.playerRow}>
@@ -282,11 +282,11 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
               void handleStartGame();
             }}
           >
-            {starting ? 'Starting...' : 'Start Game'}
+            {starting ? 'Startar...' : 'Starta Spel'}
           </button>
         </>
       ) : (
-        <p className={styles.waitingText}>Waiting for host to start...</p>
+        <p className={styles.waitingText}>Väntar på att värden startar spelet...</p>
       )}
 
       {errorMsg && <p className={styles.errorText}>{errorMsg}</p>}
@@ -298,7 +298,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
           void handleLeave();
         }}
       >
-        Leave Lobby
+        Lämna Rum
       </button>
     </div>
   );
