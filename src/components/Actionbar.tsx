@@ -15,6 +15,7 @@ interface ActionbarProps {
   onLike: () => Promise<void>;
   commentCount: number;
   onCommentSection: () => void;
+  onShare: () => void;
 }
 
 function Actionbar({
@@ -22,7 +23,8 @@ function Actionbar({
   isLiked,
   onLike,
   commentCount,
-  onCommentSection
+  onCommentSection,
+  onShare
 }: ActionbarProps) {
   return (
     <div className={styles.actionBar}>
@@ -41,7 +43,9 @@ function Actionbar({
         </button>
       </div>
       <div className={styles.action}>
-        <FaShareFromSquare />
+        <button className={styles.actionButton} onClick={onShare} aria-label="Dela inlägg">
+          <FaShareFromSquare />
+        </button>
       </div>
     </div>
   );

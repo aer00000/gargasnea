@@ -37,6 +37,49 @@
   gap: 0.25rem;
 }
 
+.copyUrlContainer {
+  position: fixed;
+  top: 25%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  background: rgba(28, 28, 28, 0.85);
+  color: #f4b427;
+  padding: 1.5vh;
+  border-radius: 10%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  pointer-events: none;
+
+  animation: copyNotification 3s ease-in-out;
+}
+
+.copyUrlContainer p {
+  font-size: 1.75vh;
+  font-weight: 600;
+}
+
+@keyframes copyNotification {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 15px);
+  }
+
+  15% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  80% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 15px);
+  }
+}
+
 .headerTopRow {
   display: flex;
   align-items: center;
