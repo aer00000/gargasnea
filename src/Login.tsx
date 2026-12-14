@@ -267,7 +267,9 @@ function SignupPage({ onNavigate }: PageProps) {
 function PasswordPage({ onNavigate }: PageProps) {
   return (
     <>
-      <p className={styles.signuptext}>Kontakta en av utvecklarna om du har glömt ditt lösenord.</p>
+      <p className={styles.signuptext}>
+        Kontakta en av utvecklarna om du har glömt ditt lösenord.
+      </p>
 
       <Buttons textLabel={'Gå tillbaka'} onClick={() => onNavigate('login')} />
     </>
