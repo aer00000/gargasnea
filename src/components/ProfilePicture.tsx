@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
-import placeholderImg from '../assets/placeholder.jpg';
+import placeholderImg from '../assets/placeholderProfilePicture.svg';
 import { supabase } from '../supabaseClient';
 import styles from './ProfilePicture.module.css';
 

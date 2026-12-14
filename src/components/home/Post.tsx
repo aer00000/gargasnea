@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MdChevronLeft, MdChevronRight } from 'react-icons/md';
 import { Link } from 'react-router';
 
-import placeholderImg from '../../assets/placeholder.jpg';
+import placeholderImg from '../../assets/placeholderPost.svg';
 import { supabase } from '../../supabaseClient';
 import Actionbar from '../Actionbar';
 import CommentSection from '../CommentSection';

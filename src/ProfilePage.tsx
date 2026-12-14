@@ -3,7 +3,7 @@ import { FaPen } from 'react-icons/fa';
 import { MdArrowBack, MdOutlineSettings } from 'react-icons/md';
 import { useNavigate, useParams } from 'react-router';
 
-import placeholderImg from './assets/placeholder.jpg';
+import placeholderImg from './assets/placeholderPost.svg';
 import BackgroundGradient from './components/BackgroundGradient';
 import NavbarWrapper from './components/NavbarWrapper';
 import Settings from './components/profile/Settings';
