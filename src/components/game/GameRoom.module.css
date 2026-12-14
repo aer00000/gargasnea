@@ -43,9 +43,11 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: #232221;
+  color: #a8a8a8;
 }
-
+.countdownCard .label { 
+  color: #232221; 
+}
 .drinkBadge {
   font-size: 0.75rem;
   font-weight: 800;
