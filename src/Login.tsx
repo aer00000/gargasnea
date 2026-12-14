@@ -100,7 +100,7 @@ function LoginPage({ onNavigate }: PageProps) {
           autoComplete="password"
           placeholderText={' ******'}
 
-          type="current-password"
+          type="password"
 
           value={password}
 
@@ -229,7 +229,7 @@ function SignupPage({ onNavigate }: PageProps) {
           inputLabel={'Lösenord'}
           autoComplete="password"
           placeholderText={'Minst 6 tecken'}
-          type="new-password"
+          type="password"
           value={password}
           onChange={setPassword}
         />
