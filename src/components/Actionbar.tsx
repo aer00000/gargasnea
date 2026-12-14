@@ -43,7 +43,11 @@ function Actionbar({
         </button>
       </div>
       <div className={styles.action}>
-        <button className={styles.actionButton} onClick={onShare} aria-label="Dela inlägg">
+        <button
+          className={styles.actionButton}
+          onClick={onShare}
+          aria-label="Dela inlägg"
+        >
           <FaShareFromSquare />
         </button>
       </div>

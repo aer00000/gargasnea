@@ -271,15 +271,13 @@ function Post({ post }: PostProps) {
       <div
         className={styles.imageContainer}
         onTouchStart={(e) => {
-          const touch = e.touches.item(0);
-          if (touch) {
-            handleTouchStart(touch.clientX);
+          if (e.touches.length > 0) {
+            handleTouchStart(e.touches.item(0).clientX);
           }
         }}
         onTouchEnd={(e) => {
-          const touch = e.changedTouches.item(0);
-          if (touch) {
-            handleTouchEnd(touch.clientX);
+          if (e.changedTouches.length > 0) {
+            handleTouchEnd(e.changedTouches.item(0).clientX);
           }
         }}
       >

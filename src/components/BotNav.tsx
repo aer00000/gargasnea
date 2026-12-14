@@ -48,7 +48,7 @@ function BotNav() {
         </NavLink>
       </nav>
 
-        {isPlayOpen && <PlayScreen onClose={handleClosePlay} />}
+      {isPlayOpen && <PlayScreen onClose={handleClosePlay} />}
     </>
   );
 }

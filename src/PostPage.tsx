@@ -15,6 +15,10 @@ function PostPage() {
   const [postData, setPostData] = useState<PostData>();
 
   useEffect(() => {
+    if (!postId) {
+      return;
+    }
+
     async function fetchPostData() {
       const { data, error } = await supabase
         .from('posts')
@@ -47,7 +51,7 @@ function PostPage() {
     }
 
     void fetchPostData();
-  }, []);
+  }, [postId]);
 
   return (
     <NavbarWrapper
