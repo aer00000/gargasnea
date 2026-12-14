@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MdChevronLeft, MdChevronRight } from 'react-icons/md';
 import { Link } from 'react-router';
 
-import placeholderImg from '../../assets/placeholder.jpg';
+import placeholderImg from '../../assets/placeholderPost.svg';
 import { supabase } from '../../supabaseClient';
 import Actionbar from '../Actionbar';
 import CommentSection from '../CommentSection';
@@ -197,7 +197,6 @@ function Post({ post }: PostProps) {
       copyTimeoutRef.current = setTimeout(() => {
         setCopyNotificationId(null);
       }, 3000);
-
     } catch (error) {
       console.error('Could not copy link:', error);
     }
@@ -241,15 +240,11 @@ function Post({ post }: PostProps) {
       )}
 
       {copyNotificationId !== null && (
-        <div
-          key={copyNotificationId}
-          className={styles.copyUrlContainer}
-          role="status"
-        >
+        <div key={copyNotificationId} className={styles.copyUrlContainer} role="status">
           <p>Länk kopierad!</p>
         </div>
       )}
-      
+
       <div className={styles.postHeaderContainer}>
         <ProfilePicture size={50} user_id={post.user_id} linkToProfile />
         <div className={styles.postNameContainer}>
