@@ -217,22 +217,22 @@ function PlayScreen({ onClose }: PlayScreenProps) {
             className={styles.backButton}
             onClick={backToMenu}
             disabled={isReturning}
-            aria-label="Tillbaka till meny"
+            aria-label="Tillbaka till menyn"
           >
             <IoMdArrowRoundBack />
           </button>
 
           {gameMode === 'host' && (
             <div className={styles.centerContainer}>
-              <h1>Host Game</h1>
-              {loading && <p>Creating room...</p>}
+              <h1>Starta ett Rum</h1>
+              {loading && <p>Skapar rum...</p>}
               {errorMsg && <p className={styles.errorText}>{errorMsg}</p>}
             </div>
           )}
 
           {gameMode === 'join' && (
             <div className={styles.centerContainer}>
-              <h1 className={styles.lobbyTitle}>Join Lobby</h1>
+              <h1 className={styles.lobbyTitle}>Gå med i Rum</h1>
               <input
                 type="text"
                 maxLength={4}

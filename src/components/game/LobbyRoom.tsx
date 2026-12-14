@@ -257,7 +257,7 @@ function LobbyRoom({ lobby, currentUserId, onGameStart, onLeave }: LobbyRoomProp
       {isHost ? (
         <>
           <div className={styles.roundPicker}>
-            <span className={styles.sectionTitle}>Bars</span>
+            <span className={styles.sectionTitle}>Barer</span>
             <div className={styles.roundButtons}>
               {[3, 4, 5].map((count) => (
                 <button
