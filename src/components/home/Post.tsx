@@ -39,6 +39,8 @@ function Post({ post }: PostProps) {
   const [commentCount, setCommentCount] = useState<number>(0);
   const [showComments, setShowComments] = useState(false);
   const [playerCount, setPlayerCount] = useState<number>(0);
+  const [copyNotificationId, setCopyNotificationId] = useState<number | null>(null);
+  const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   //Karusell
   const [currentSlide, setCurrentSlide] = useState(0);
@@ -90,6 +92,14 @@ function Post({ post }: PostProps) {
 
     void fetchLikes();
   }, [post.id]);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     async function fetchCommentCount() {
@@ -174,6 +184,27 @@ function Post({ post }: PostProps) {
     }
   }
 
+  async function handleShare() {
+    const postUrl = `${window.location.origin}/post/${post.id}`;
+
+    try {
+      await navigator.clipboard.writeText(postUrl);
+
+      if (copyTimeoutRef.current) {
+        clearTimeout(copyTimeoutRef.current);
+      }
+
+      setCopyNotificationId((prev) => (prev ?? 0) + 1);
+
+      copyTimeoutRef.current = setTimeout(() => {
+        setCopyNotificationId(null);
+      }, 3000);
+
+    } catch (error) {
+      console.error('Could not copy link:', error);
+    }
+  }
+
   function handlePrevSlide() {
     setCurrentSlide((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   }
@@ -211,6 +242,16 @@ function Post({ post }: PostProps) {
         />
       )}
 
+      {copyNotificationId !== null && (
+        <div
+          key={copyNotificationId}
+          className={styles.copyUrlContainer}
+          role="status"
+        >
+          <p>Länk kopierad!</p>
+        </div>
+      )}
+      
       <div className={styles.postHeaderContainer}>
         <ProfilePicture size={50} user_id={post.user_id} linkToProfile />
         <div className={styles.postNameContainer}>
@@ -297,6 +338,7 @@ function Post({ post }: PostProps) {
           onLike={handleLike}
           commentCount={commentCount}
           onCommentSection={() => setShowComments((prev) => !prev)}
+          onShare={() => void handleShare()}
         />
         <DividerLine />
         <p>
