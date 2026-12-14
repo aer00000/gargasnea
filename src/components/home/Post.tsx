@@ -298,7 +298,6 @@ function Post({ post }: PostProps) {
           commentCount={commentCount}
           onCommentSection={() => setShowComments((prev) => !prev)}
         />
-        <DividerLine />
         <p>
           <Link to={profilePath} className={styles.authorLink}>
             <b>{authorName}</b>
