@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import BackgroundGradient from './components/BackgroundGradient';
@@ -80,8 +80,8 @@ function LoginPage({ onNavigate }: PageProps) {
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
-  async function handleLogin(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function handleLogin() {
+
     setErrorMsg('');
 
     if (!email || !password) {
@@ -109,7 +109,8 @@ function LoginPage({ onNavigate }: PageProps) {
       <form
         className={styles.form}
         onSubmit={(e) => {
-          void handleLogin(e);
+          e.preventDefault();
+          void handleLogin();
         }}
       >
         <TextField
@@ -268,7 +269,9 @@ function SignupPage({ onNavigate }: PageProps) {
 
       <Buttons
         textLabel={loading ? 'Skapar konto...' : 'Skapa konto'}
-        onClick={handleSignup}
+        onClick={() => {
+          void handleSignup();
+        }}
         disabled={loading}
       />
 
