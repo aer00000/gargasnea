@@ -83,7 +83,9 @@
   height: 30vh;
   /* box-shadow: 5px 5px 5px black;
     border-radius: 1vw; */
-
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.35rem;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -104,11 +106,18 @@
   border-radius: 2vw;
   cursor: pointer;
   text-align: center;
-  font-size: 3.5vh;
-  font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
-  color: #ad7b2f;
+  font-size: 1.65rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-family: 'Inter', system-ui, sans-serif;
+  color: #f5b82c;
 }
-
+.lobbytitle {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.35rem;
+  color: #f5b82c; /*change this */
+}
 .lobbyButton:active {
   animation: clickColor 0.2s forwards;
 }
@@ -117,6 +126,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  color: #f5b82c;
 }
 
 .backButton {
@@ -152,7 +162,7 @@
 }
 
 .lobbyCodeInput::placeholder {
-  color: #ad7b2f;
+  color: #a09483;
   opacity: 0.4;
 }
 
