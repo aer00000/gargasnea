@@ -140,6 +140,7 @@ export function ProfilePage() {
     }
 
     let isCurrent = true;
+    const checkCurrent = () => isCurrent;
     const currentAuthId = authUser.id;
     const targetId = userId ?? currentAuthId;
 
@@ -163,7 +164,7 @@ export function ProfilePage() {
           : Promise.resolve({ data: null })
       ]);
 
-      if (!isCurrent) {
+      if (!checkCurrent()) {
         return;
       }
 
@@ -180,7 +181,7 @@ export function ProfilePage() {
         .order('timestamp', { ascending: false })
         .overrideTypes<ProfilePostRow[]>();
 
-      if (!isCurrent) {
+      if (!checkCurrent()) {
         return;
       }
 
@@ -208,7 +209,7 @@ export function ProfilePage() {
             .overrideTypes<{ post_id: string }[]>()
         ]);
 
-        if (!isCurrent) {
+        if (!checkCurrent()) {
           return;
         }
 
