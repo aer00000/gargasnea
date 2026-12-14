@@ -2,6 +2,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 
 import NavbarWrapper from './components/NavbarWrapper.tsx';
+import ProfilePicture from './components/ProfilePicture.tsx';
 import styles from './Leaderboard.module.css';
 import { supabase } from './supabaseClient';
 
@@ -104,7 +105,8 @@ export default function LeaderBoard({ users, tableName = 'users' }: LeaderBoardP
         <td>
           {user.username ? (
             <Link to={`/profile/${user.id}`} className={styles.rowLink}>
-              {user.username ? user.username : 'Spelare'}
+              <ProfilePicture size={36} user_id={user.id} />
+              <span>{user.username}</span>
             </Link>
           ) : (
             'Player'
