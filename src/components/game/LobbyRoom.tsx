@@ -6,7 +6,13 @@ import styles from './LobbyRoom.module.css';
 import type { Lobby } from './lobbyService';
 
 // Drink types for the game
-const DRINK_TYPES = ['beer / par: 3', 'cider / par: 3', 'wine / par: 4', 'shot / par: 1', 'cocktail / par: 4'];
+const DRINK_TYPES = [
+  'beer / par: 3',
+  'cider / par: 3',
+  'wine / par: 4',
+  'shot / par: 1',
+  'cocktail / par: 4'
+];
 
 interface LobbyPlayer {
   user_id: string;

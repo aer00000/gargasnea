@@ -151,7 +151,7 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
     roundId: null,
     items: []
   });
-  
+
   const [sipInput, setSipInput] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -166,9 +166,9 @@ function GameRoom({ lobby: initialLobby, currentUserId, onExit }: GameRoomProps)
   const currentRound = rounds.at(lobby.current_round_index) ?? null;
   const currentRoundId = currentRound?.id ?? null;
   const scores =
-  currentRoundId !== null && scoresState.roundId === currentRoundId
-    ? scoresState.items
-    : EMPTY_SCORES;
+    currentRoundId !== null && scoresState.roundId === currentRoundId
+      ? scoresState.items
+      : EMPTY_SCORES;
 
   // 3, 2, 1 countdown when entering the game
   useEffect(() => {

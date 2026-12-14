@@ -197,7 +197,6 @@ function Post({ post }: PostProps) {
       copyTimeoutRef.current = setTimeout(() => {
         setCopyNotificationId(null);
       }, 3000);
-
     } catch (error) {
       console.error('Could not copy link:', error);
     }
@@ -241,15 +240,11 @@ function Post({ post }: PostProps) {
       )}
 
       {copyNotificationId !== null && (
-        <div
-          key={copyNotificationId}
-          className={styles.copyUrlContainer}
-          role="status"
-        >
+        <div key={copyNotificationId} className={styles.copyUrlContainer} role="status">
           <p>Länk kopierad!</p>
         </div>
       )}
-      
+
       <div className={styles.postHeaderContainer}>
         <ProfilePicture size={50} user_id={post.user_id} linkToProfile />
         <div className={styles.postNameContainer}>
@@ -276,15 +271,13 @@ function Post({ post }: PostProps) {
       <div
         className={styles.imageContainer}
         onTouchStart={(e) => {
-          const touch = e.touches.item(0);
-          if (touch) {
-            handleTouchStart(touch.clientX);
+          if (e.touches.length > 0) {
+            handleTouchStart(e.touches.item(0).clientX);
           }
         }}
         onTouchEnd={(e) => {
-          const touch = e.changedTouches.item(0);
-          if (touch) {
-            handleTouchEnd(touch.clientX);
+          if (e.changedTouches.length > 0) {
+            handleTouchEnd(e.changedTouches.item(0).clientX);
           }
         }}
       >

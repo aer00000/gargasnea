@@ -96,7 +96,10 @@ export function ProfilePage() {
 
   // Övriga UI states
   const [activeTab, setActiveTab] = useState<'posts' | 'saved'>('posts');
-  const [postsState, setPostsState] = useState<ProfilePostsState>({targetId: null, posts: []});
+  const [postsState, setPostsState] = useState<ProfilePostsState>({
+    targetId: null,
+    posts: []
+  });
 
   const isOwnProfile = !userId || (authUser !== null && userId === authUser.id);
 
@@ -221,10 +224,7 @@ export function ProfilePage() {
 
         if (!commentsRes.error) {
           for (const row of commentsRes.data) {
-            commentsByPost.set(
-              row.post_id,
-              (commentsByPost.get(row.post_id) ?? 0) + 1
-            );
+            commentsByPost.set(row.post_id, (commentsByPost.get(row.post_id) ?? 0) + 1);
           }
         }
       }
@@ -541,7 +541,7 @@ export function ProfilePage() {
               </button>
             )}
           </nav>
-          
+
           {postsSection}
 
           {/* Redigera profil */}
@@ -634,7 +634,6 @@ export function ProfilePage() {
               void handleLogout();
             }}
           />
-          
         </main>
       </BackgroundGradient>
     </NavbarWrapper>
