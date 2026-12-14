@@ -46,7 +46,7 @@ function Comment({ timestamp, text, user_id }: commentProps) {
         <div>
           <span>
             <b>{userData.username}</b>
-            <span> • {new Date(timestamp).toLocaleDateString()}</span>
+            <span> • {new Date(timestamp).toLocaleString()}</span>
           </span>
         </div>
         {text}
