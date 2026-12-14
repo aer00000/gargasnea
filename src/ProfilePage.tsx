@@ -1,4 +1,4 @@
-import { type ChangeEvent, useEffect, useState } from 'react';
+import { type ChangeEvent, type ReactNode, useEffect, useState } from 'react';
 import { FaPen } from 'react-icons/fa';
 import { MdArrowBack, MdOutlineSettings } from 'react-icons/md';
 import { useNavigate, useParams } from 'react-router';
@@ -12,6 +12,7 @@ import { useUserData } from './hooks/useUserData';
 import styles from './ProfilePage.module.css';
 import { supabase } from './supabaseClient';
 
+/*
 interface Post {
   id: string;
   image_url: string;
@@ -31,7 +32,26 @@ const MOCK_POSTS: Post[] = Array.from({ length: 12 }, (_, i) => {
     comments_count: Math.floor(Math.random() * 30),
     is_private: false
   };
-});
+});*/
+
+interface ProfilePostRow {
+  id: string;
+  image_urls: string[] | null;
+  description: string | null;
+}
+
+interface ProfilePost {
+  id: string;
+  thumbnail_url: string;
+  description: string | null;
+  likes_count: number;
+  comments_count: number;
+}
+
+interface ProfilePostsState {
+  targetId: string | null;
+  posts: ProfilePost[];
+}
 
 async function uploadAvatar(file: File, targetUserId: string): Promise<string> {
   const extension = file.type.split('/')[1] ?? 'jpg';
@@ -76,7 +96,7 @@ export function ProfilePage() {
 
   // Övriga UI states
   const [activeTab, setActiveTab] = useState<'posts' | 'saved'>('posts');
-  const [selectedPost, setSelectedPost] = useState<Post | null>(null);
+  const [postsState, setPostsState] = useState<ProfilePostsState>({targetId: null, posts: []});
 
   const isOwnProfile = !userId || (authUser !== null && userId === authUser.id);
 
@@ -120,6 +140,7 @@ export function ProfilePage() {
     }
 
     let isCurrent = true;
+    const checkCurrent = () => isCurrent;
     const currentAuthId = authUser.id;
     const targetId = userId ?? currentAuthId;
 
@@ -143,7 +164,7 @@ export function ProfilePage() {
           : Promise.resolve({ data: null })
       ]);
 
-      if (!isCurrent) {
+      if (!checkCurrent()) {
         return;
       }
 
@@ -152,7 +173,75 @@ export function ProfilePage() {
       setIsFollowing(Boolean(isFollowingRes.data));
     }
 
+    async function loadProfilePosts() {
+      const { data, error } = await supabase
+        .from('posts')
+        .select('id, image_urls, description')
+        .eq('user_id', targetId)
+        .order('timestamp', { ascending: false })
+        .overrideTypes<ProfilePostRow[]>();
+
+      if (!checkCurrent()) {
+        return;
+      }
+
+      if (error) {
+        console.error(error);
+        setPostsState({ targetId, posts: [] });
+        return;
+      }
+
+      const postIds = data.map((p) => p.id);
+      const likesByPost = new Map<string, number>();
+      const commentsByPost = new Map<string, number>();
+
+      if (postIds.length > 0) {
+        const [likesRes, commentsRes] = await Promise.all([
+          supabase
+            .from('post_likes')
+            .select('post_id')
+            .in('post_id', postIds)
+            .overrideTypes<{ post_id: string }[]>(),
+          supabase
+            .from('post_comments')
+            .select('post_id')
+            .in('post_id', postIds)
+            .overrideTypes<{ post_id: string }[]>()
+        ]);
+
+        if (!checkCurrent()) {
+          return;
+        }
+
+        if (!likesRes.error) {
+          for (const row of likesRes.data) {
+            likesByPost.set(row.post_id, (likesByPost.get(row.post_id) ?? 0) + 1);
+          }
+        }
+
+        if (!commentsRes.error) {
+          for (const row of commentsRes.data) {
+            commentsByPost.set(
+              row.post_id,
+              (commentsByPost.get(row.post_id) ?? 0) + 1
+            );
+          }
+        }
+      }
+
+      const mapped: ProfilePost[] = data.map((post) => ({
+        id: post.id,
+        thumbnail_url: post.image_urls?.find((url) => url.length > 0) ?? placeholderImg,
+        description: post.description,
+        likes_count: likesByPost.get(post.id) ?? 0,
+        comments_count: commentsByPost.get(post.id) ?? 0
+      }));
+
+      setPostsState({ targetId, posts: mapped });
+    }
+
     void loadFollowStats();
+    void loadProfilePosts();
 
     return () => {
       isCurrent = false;
@@ -299,9 +388,48 @@ export function ProfilePage() {
     void navigate('/');
   }
 
-  const visiblePosts = (
-    activeTab === 'posts' ? MOCK_POSTS : MOCK_POSTS.slice(0, 3)
-  ).filter((post) => !post.is_private);
+  const currentTargetId = userId ?? authUser?.id ?? null;
+  const postsLoading = loading || postsState.targetId !== currentTargetId;
+  const visiblePosts = activeTab === 'posts' ? postsState.posts : [];
+
+  let postsSection: ReactNode;
+  if (postsLoading) {
+    postsSection = <p className={styles.emptyPosts}>Laddar rundor...</p>;
+  } else if (visiblePosts.length === 0) {
+    postsSection = (
+      <p className={styles.emptyPosts}>
+        {activeTab === 'posts'
+          ? 'Inga rundor upplagda ännu.'
+          : 'Inga sparade rundor ännu.'}
+      </p>
+    );
+  } else {
+    postsSection = (
+      <section className={styles.grid}>
+        {visiblePosts.map((post) => (
+          <button
+            key={post.id}
+            type="button"
+            className={styles.tile}
+            onClick={() => {
+              void navigate(`/post/${post.id}`);
+            }}
+          >
+            <img
+              src={post.thumbnail_url}
+              alt={post.description ?? 'Inlägg'}
+              loading="lazy"
+              decoding="async"
+            />
+            <div className={styles.overlay}>
+              <span>♥ {post.likes_count}</span>
+              <span>💬 {post.comments_count}</span>
+            </div>
+          </button>
+        ))}
+      </section>
+    );
+  }
 
   const backButton = (
     <button
@@ -413,28 +541,8 @@ export function ProfilePage() {
               </button>
             )}
           </nav>
-
-          <section className={styles.grid}>
-            {visiblePosts.map((post) => (
-              <button
-                key={post.id}
-                type="button"
-                className={styles.tile}
-                onClick={() => setSelectedPost(post)}
-              >
-                <img
-                  src={post.image_url}
-                  alt={post.caption ?? 'Inlägg'}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div className={styles.overlay}>
-                  <span>♥ {post.likes_count}</span>
-                  <span>💬 {post.comments_count}</span>
-                </div>
-              </button>
-            ))}
-          </section>
+          
+          {postsSection}
 
           {/* Redigera profil */}
           {isEditing && (
@@ -526,44 +634,7 @@ export function ProfilePage() {
               void handleLogout();
             }}
           />
-
-          {selectedPost && (
-            <div
-              className={styles.modalBackdrop}
-              onClick={() => setSelectedPost(null)}
-              role="dialog"
-              aria-modal="true"
-            >
-              <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
-                <img
-                  src={selectedPost.image_url}
-                  alt={selectedPost.caption ?? 'Inläggsdetalj'}
-                  className={styles.modalImage}
-                />
-                <div className={styles.modalSidebar}>
-                  <div>
-                    <p className={styles.modalAuthor}>{displayUsername}</p>
-                    {userData?.location && (
-                      <p className={styles.modalLocation}>{userData.location}</p>
-                    )}
-                    <p className={styles.modalCaption}>{selectedPost.caption}</p>
-                  </div>
-                  <div className={styles.modalFooter}>
-                    <span className={styles.likesLabel}>
-                      ♥ {selectedPost.likes_count} Likes
-                    </span>
-                    <button
-                      type="button"
-                      className={styles.btnSecondary}
-                      onClick={() => setSelectedPost(null)}
-                    >
-                      Close
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+          
         </main>
       </BackgroundGradient>
     </NavbarWrapper>
