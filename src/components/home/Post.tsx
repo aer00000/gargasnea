@@ -6,7 +6,6 @@ import placeholderImg from '../../assets/placeholder.jpg';
 import { supabase } from '../../supabaseClient';
 import Actionbar from '../Actionbar';
 import CommentSection from '../CommentSection';
-import DividerLine from '../DividerLine';
 import ProfilePicture from '../ProfilePicture';
 import Subtext from '../Subtext';
 import styles from './Post.module.css';
